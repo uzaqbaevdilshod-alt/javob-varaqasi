@@ -131,6 +131,12 @@ em.tr{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}
 .dist .dr{display:grid;grid-template-columns:118px 1fr 34px;align-items:center;gap:10px;font-size:13px}
 .dist .tr{height:12px;background:var(--line2);border-radius:6px;overflow:hidden}
 .dist .tr i{display:block;height:100%;border-radius:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+.stH{font-weight:700;font-size:14px;margin:4px 0 2px}.stH.up{color:#15803d}.stH.down{color:#b91c1c}
+.hq{padding:10px 0;border-bottom:1px solid var(--line2)}.hqT{font-size:14px}.hqB{display:grid;grid-template-columns:1fr 46px;gap:10px;align-items:center;margin:6px 0 4px}
+.hqB .tr{height:10px;background:var(--line2);border-radius:5px;overflow:hidden}.hqB .tr i{display:block;height:100%;border-radius:5px}
+.pq{display:inline-block;padding:2px 7px;border-radius:8px;font-weight:700;font-size:12px}.pq.g5{background:#e7f6ec;color:#15803d}.pq.g3{background:#fff4e2;color:#b45309}.pq.g2{background:#fdecec;color:#b91c1c}.pq.g0{color:#a5adbd}
+.a.hot{outline:2px solid #dc2626;outline-offset:1px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:10px 8px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:middle}
 th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
@@ -215,6 +221,17 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:#fafbfe}
 .camItem canvas{position:static;width:100%;height:auto;display:block}
 .camRow{display:flex;gap:8px;align-items:center;padding:10px 10px 4px}.camRow select{flex:1;min-width:0;padding:8px}
 .camItem .small{padding:0 10px 10px}
+.camRes.full{top:0;max-height:none}
+.camRes.full .camResIn{height:100%;max-height:none;max-width:none;border-radius:0;display:flex;flex-direction:column;overflow:hidden;touch-action:none;padding-top:calc(12px + env(safe-area-inset-top))}
+.camRes.full #camList{flex:1;min-height:0;display:flex;flex-direction:column}
+.camRes.full .camItem{flex:1;min-height:0;display:flex;flex-direction:column;border:0;margin:0;border-radius:0}
+.camRes.full .camItem canvas.camImg{flex:1;min-height:0;width:100%;height:100%;object-fit:contain;background:#f4f5fb;border-radius:12px}
+.camSum{padding:10px 12px;background:#eef2ff;border-radius:14px;margin-bottom:8px}
+.camRes:not(.full) .camSum{border-radius:0;margin:0}
+.cs1{display:flex;justify-content:space-between;gap:10px;font-size:15px;flex-wrap:wrap}.cs1 b{font-size:17px}
+.cs2{font-size:17px;font-weight:700;margin-top:4px}.cs2.ok{color:#15803d}.cs2.warn,.cs3.warn{color:var(--warn);font-size:14px;font-weight:600}
+.csSel{width:100%;margin-top:6px;padding:8px}
+.cs3{font-size:14px;margin-top:4px;color:#334155}
 .camActs{display:flex;gap:8px;position:sticky;bottom:0;background:#fff;padding-top:8px}.camActs .btn{flex:1;padding:14px 8px;font-size:15px}
 .camDup{background:#fff7e6;border:1px solid #fcd9a0;border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px}
 .ed{position:fixed;inset:0;background:#fff;z-index:100;display:none;flex-direction:column}.ed.on{display:flex}
@@ -1056,14 +1073,14 @@ function lineChart(labels, series, opt = {}) {
   const n = labels.length, x = i => n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1), y = v => Tp + (100 - v) * (H - Tp - B) / 100;
   let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">`;
   if (opt.bands) [[86, "A’lo"], [71, "Yaxshi"], [56, "Qoniqarli"]].forEach(([v, t]) => { s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e5e7ef" stroke-dasharray="3 4"/><text x="${W - R}" y="${y(v) - 3}" text-anchor="end">${t} ${v}%</text>`; });
-  [0, 50, 100].forEach(v => { s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? "#eef0f5" : "#d5d9e3"}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`; });
+  [0, 50, 100].forEach(v => { s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? "#eef0f5" : "#d5d9e3"}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}${opt.unit ?? "%"}</text>`; });
   const step = Math.ceil(n / 8);
   labels.forEach((l, i) => { if (i % step === 0 || i === n - 1) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${esc(l)}</text>`; });
   series.forEach(se => {
     const pts = se.values.map((v, i) => v == null ? null : [x(i), y(v), v, i]).filter(Boolean);
     if (pts.length > 1) s += `<polyline points="${pts.map(p => p[0] + "," + p[1]).join(" ")}" fill="none" stroke="${se.color}" stroke-width="2" stroke-linejoin="round" ${se.dash ? 'stroke-dasharray="5 4"' : ""}/>`;
     if (!se.dash) pts.forEach(p => { s += `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${se.color}" stroke="#fff" stroke-width="2"/>`; });
-    pts.forEach(p => { s += `<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="transparent"><title>${esc(opt.tip ? opt.tip(p[3]) : labels[p[3]])} — ${esc(se.name)}: ${p[2]}%</title></circle>`; });
+    pts.forEach(p => { s += `<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="transparent"><title>${esc(opt.tip ? opt.tip(p[3]) : labels[p[3]])} — ${esc(se.name)}: ${p[2]}${opt.unit ?? "%"}</title></circle>`; });
   });
   return s + "</svg>";
 }
@@ -1377,6 +1394,7 @@ function groupStats(g) {
   h += `<div class="card"><h2>Daraja bo‘yicha taqsimot <small>(o‘quvchilarning o‘rtacha natijasi)</small></h2>${distHtml(ranked.map(r => r.sm.avg))}<div class="small mut" style="margin-top:10px">Baholash: 86–100% — 5 (a’lo), 71–85% — 4 (yaxshi), 56–70% — 3 (qoniqarli), 55% gacha — 2.</div></div>`;
   if (attention.length || missed.length) h += `<div class="card"><h2>⚠ E’tibor talab qiladi</h2>${attention.map(r => `<div class="srow" data-s="${r.s.id}"><span class="idb">${r.s.id}</span><span class="nm">${esc(r.s.name)}<small>${r.sm.avg < 56 ? "o‘rtacha natija past" : "oxirgi testda keskin pasaygan"}</small></span><span class="pc">${r.sm.avg}%</span>${trendHtml(r.sm)}</div>`).join("")}
     ${missed.length ? `<div class="small mut" style="margin-top:10px">Oxirgi testni topshirmagan: ${missed.map(s => esc(s.name)).join(", ")}</div>` : ""}</div>`;
+  h += growthHtml(g, ts) + hardQHtml(g, ts);
   h += `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Reyting</h2><span class="btns">${expBtns("gx")}<button class="btn s" id="gCsv">${IC.csv} CSV</button></span></div><div class="tscroll"><table>
     <tr><th>#</th><th>ID</th><th>O‘quvchi</th><th class="num">Test</th><th class="num">O‘rtacha</th><th class="num">Oxirgi</th><th>O‘zgarish</th><th>Dinamika</th><th>Daraja</th></tr>
     ${ranked.map((r, i) => `<tr class="cl" data-s="${r.s.id}"><td>${i + 1}</td><td><span class="idb">${r.s.id}</span></td><td>${esc(r.s.name)}</td><td class="num">${r.sm.n}/${ts.length}</td><td class="num"><b>${r.sm.avg}%</b></td><td class="num">${r.sm.last}%</td><td>${trendHtml(r.sm)}</td><td>${spark(r.sm.h.map(x => x.pct))}</td><td>${gbadge(r.sm.avg)}</td></tr>`).join("")}
@@ -1442,7 +1460,7 @@ function viewStudent(g, sid) {
   ui.gtab = "students";
   setBar({ title: st.name, sub: `ID ${st.id} · ${g.name}`, back: "#g/" + g.id, action: `<button class="ib" id="stEdit" aria-label="Tahrirlash">${IC.more}</button>` });
   $("stEdit").onclick = () => editStudent(g, sid);
-  const sm = studentSummary(g, sid), ts = regTests(g).filter(t => t.blanks.length), msCard = msStudentCard(sid);
+  const sm = studentSummary(g, sid), ts = regTests(g).filter(t => t.blanks.length), msC0 = msStudentCard(sid), msCard = msC0 ? msC0 + msStudentMissHtml(sid) : "";
   if (!sm.n && msCard) { $("view").innerHTML = msCard; $("view").querySelectorAll("[data-t]").forEach(el => el.onclick = () => { ui.ttab = "results"; go("#t/" + el.dataset.t); }); return; }
   if (!sm.n) { $("view").innerHTML = `<div class="card empty"><div class="big">🧑‍🎓</div><b>Hali natija yo‘q</b>${esc(st.name)} ning blankasi skanerlangach, shu yerda darajasi va o‘sish dinamikasi chiqadi.<br><br>Blankadagi ID: <span class="idb">${st.id}</span></div>`; return; }
   const gr = grade(sm.avg);
@@ -1468,7 +1486,7 @@ function viewStudent(g, sid) {
   h += `<div class="card"><h2>Natijalar dinamikasi</h2><div class="legend"><span><i style="background:#4f46e5"></i>${esc(st.name)}</span><span><i style="background:#a5adbd"></i>Guruh o‘rtachasi</span></div>
     ${lineChart(ts.map(t => shortDate(t.date)), [{ name: "Guruh o‘rtachasi", values: groupAvg, color: "#a5adbd", dash: true }, { name: st.name, values: mine, color: "#4f46e5" }], { bands: true, tip: i => ts[i].cfg.title })}</div>`;
   h += `<div class="card"><h2>Testlar</h2><div class="tscroll"><table><tr><th>Sana</th><th>Test</th><th class="num">To‘g‘ri</th><th class="num">Natija</th><th class="num">Guruh</th><th>Baho</th></tr>
-    ${ts.slice().reverse().map(t => { const r = resultOf(t, sid), ga = testAvg(t); return `<tr class="cl" data-t="${t.id}"><td>${fmtDate(t.date)}</td><td>${esc(t.cfg.title)}</td><td class="num">${r ? r.ok + "/" + r.tot : "—"}</td><td class="num"><b>${r && r.pct != null ? r.pct + "%" : '<span class="mut">qatnashmagan</span>'}</b></td><td class="num mut">${ga ?? "—"}%</td><td>${r ? gbadge(r.pct) : ""}</td></tr>`; }).join("")}</table></div></div>` + msCard;
+    ${ts.slice().reverse().map(t => { const r = resultOf(t, sid), ga = testAvg(t); return `<tr class="cl" data-t="${t.id}"><td>${fmtDate(t.date)}</td><td>${esc(t.cfg.title)}</td><td class="num">${r ? r.ok + "/" + r.tot : "—"}</td><td class="num"><b>${r && r.pct != null ? r.pct + "%" : '<span class="mut">qatnashmagan</span>'}</b></td><td class="num mut">${ga ?? "—"}%</td><td>${r ? gbadge(r.pct) : ""}</td></tr>`; }).join("")}</table></div></div>` + studentMistakesHtml(g, sid) + msCard;
   $("view").innerHTML = h;
   $("view").querySelectorAll("[data-t]").forEach(el => el.onclick = () => { ui.ttab = "results"; go("#t/" + el.dataset.t); });
   bindExp("sx", () => studentReportSpec(g, sid), `${safeName(st.name)}-hisobot`);
@@ -2176,9 +2194,10 @@ function testReportSpecMS(t, g) {
 /* ---- Alohida bo‘lim: barcha Milliy sertifikat natijalari ---- */
 function viewMS() {
   const cs = msCohorts();
-  setBar({ title: "Milliy sertifikat", sub: "Rasch modeli bo‘yicha natijalar", back: "#", tabs: [["res", "Natijalar"], ["sum", "Jamlanma"]], active: ui.mstab || "res", onTab: k => { ui.mstab = k; viewMS(); } });
+  setBar({ title: "Milliy sertifikat", sub: "Rasch modeli bo‘yicha natijalar", back: "#", tabs: [["res", "Natijalar"], ["st", "Statistika"], ["sum", "Jamlanma"]], active: ui.mstab || "res", onTab: k => { ui.mstab = k; viewMS(); } });
   if (!cs.length) { $("view").innerHTML = `<div class="card empty"><div class="big">🎓</div><b>Hali Milliy sertifikat natijasi yo‘q</b>Guruh ichida “＋ Milliy sertifikat” testini yarating va blankalarni skanerlang — natijalar Rasch modeli bo‘yicha shu yerda jamlanadi.</div>`; return; }
   if (ui.mstab === "sum") return viewMSSum(cs);
+  if (ui.mstab === "st") return viewMSStats(cs);
   let C = cs.find(c => c.key === ui.msc) || cs[cs.length - 1]; ui.msc = C.key;
   const gsel = C.groups.find(g => g.id === ui.msg) ? ui.msg : "";
   const list = msSort(C.rows.filter(e => !gsel || (e.g && e.g.id === gsel))), k = msKpis(list), grp = C.groups.length > 1;
@@ -2244,6 +2263,132 @@ function msStudentCard(sid) {
     ${list.slice().reverse().map(({ c, e }) => `<tr class="cl" data-t="${e.t.id}"><td>${fmtDate(e.t.date)}</td><td>${esc(c.title)}</td><td class="num">${f2(e.r.alg)}</td><td class="num">${f2(e.r.geo)}</td><td class="num"><b>${f2(e.r.ball)}</b></td><td>${msBadge(e.r)}</td><td class="num">${e.r.pct != null ? f1(e.r.pct) + "%" : "—"}</td><td class="num">${e.r.bmba != null ? f1(e.r.bmba) : "—"}</td><td class="num">${e.r.rank ?? "—"}/${c.R.N}</td></tr>`).join("")}</table></div></div>`;
 }
 
+
+/* ============================ QO‘SHIMCHA STATISTIKA ============================ */
+/* Savollar ro‘yxati (oddiy va Multilevel testlar uchun): har bir savol uchun yorliq, kalit va o‘quvchi javobi */
+function qItems(t) {
+  if (isML(t)) return ML.mc.map((m, i) => ({ lab: (m.s === "L" ? "T" : "O‘") + m.q, key: t.key.mc[i] ?? -1, L: ML_LETTERS, get: (a) => a[i] }));
+  return t.key.map((k, i) => ({ lab: String(i + 1), key: k ?? -1, L: LET, get: (a) => a[i] }));
+}
+/* Har bir test bo‘yicha savollar tahlili: necha foiz to‘g‘ri, eng ko‘p tanlangan noto‘g‘ri javob, kim xato qildi */
+function hardQuestions(g, ts) {
+  const out = [];
+  ts.forEach(t => {
+    const bl = t.blanks.filter(b => b.sid); if (bl.length < 2) return;
+    const A = bl.map(b => ({ b, a: scoreOf(t, b).a }));
+    qItems(t).forEach(q => {
+      if (q.key < 0) return;
+      let ok = 0; const wrong = {}, who = [];
+      A.forEach(({ b, a }) => { const v = q.get(a); if (v === q.key) ok++; else { who.push(b.sid); if (v >= 0) wrong[v] = (wrong[v] || 0) + 1; } });
+      const top = Object.entries(wrong).sort((x, y) => y[1] - x[1])[0];
+      out.push({ t, lab: q.lab, key: q.L[q.key], pct: Math.round(ok / A.length * 100), n: A.length, bad: who.length, who, top: top ? [q.L[+top[0]], top[1]] : null });
+    });
+  });
+  return out.sort((a, b) => a.pct - b.pct || b.n - a.n);
+}
+function moveRow(name, sid, from, to, unit, extra, link) {
+  const d = r1(to - from), up = d > 0;
+  return `<div class="srow" ${link ? `data-s="${link}"` : ""}><span class="idb">${sid}</span><span class="nm">${esc(name)}<small>${r1(from)}${unit} → <b>${r1(to)}${unit}</b>${extra ? " · " + extra : ""}</small></span><em class="tr ${up ? "up" : "down"}">${up ? "▲ +" : "▼ "}${d}${unit}</em></div>`;
+}
+/* O‘sish va pasayish (oddiy testlar) */
+function growthHtml(g, ts) {
+  if (ts.length < 2) return "";
+  const rows = g.students.map(s => ({ s, sm: studentSummary(g, s.id) })).filter(r => r.sm.n >= 2);
+  if (!rows.length) return "";
+  const prevOf = r => r.sm.h[r.sm.h.length - 2].pct;
+  const up = rows.filter(r => r.sm.delta >= 3).sort((a, b) => b.sm.delta - a.sm.delta), down = rows.filter(r => r.sm.delta <= -3).sort((a, b) => a.sm.delta - b.sm.delta);
+  const gch = rows.map(r => ({ r, a: grade(prevOf(r)), b: grade(r.sm.last) })).filter(x => x.a.g !== x.b.g);
+  const steady = rows.filter(r => r.sm.n >= 3 && r.sm.sl > 2).sort((a, b) => b.sm.sl - a.sm.sl), falling = rows.filter(r => r.sm.n >= 3 && r.sm.sl < -2).sort((a, b) => a.sm.sl - b.sm.sl);
+  const list = (arr, f) => arr.length ? arr.slice(0, 8).map(f).join("") : `<div class="small mut" style="padding:8px 0">Yo‘q</div>`;
+  return `<div class="card"><h2>📈 O‘sish va 📉 pasayish <small>(oxirgi ikki test bo‘yicha)</small></h2>
+    <div class="two"><div><div class="stH up">📈 O‘syapti (${up.length})</div>${list(up, r => moveRow(r.s.name, r.s.id, prevOf(r), r.sm.last, "%", spark(r.sm.h.map(x => x.pct)), r.s.id))}</div>
+    <div><div class="stH down">📉 Pasaymoqda (${down.length})</div>${list(down, r => moveRow(r.s.name, r.s.id, prevOf(r), r.sm.last, "%", spark(r.sm.h.map(x => x.pct)), r.s.id))}</div></div>
+    ${gch.length ? `<div class="stH" style="margin-top:14px">🔁 Darajasi o‘zgarganlar</div>${gch.map(x => `<div class="srow" data-s="${x.r.s.id}"><span class="idb">${x.r.s.id}</span><span class="nm">${esc(x.r.s.name)}</span>${gbadge(prevOf(x.r))}<span class="mut">→</span>${gbadge(x.r.sm.last)}</div>`).join("")}` : ""}
+    ${steady.length || falling.length ? `<div class="small mut" style="margin-top:12px">Barcha testlar bo‘yicha barqaror yo‘nalish: ${steady.length ? `<b style="color:var(--ok)">o‘sib boryapti</b> — ${steady.slice(0, 6).map(r => esc(r.s.name)).join(", ")}` : ""}${steady.length && falling.length ? "; " : ""}${falling.length ? `<b style="color:var(--bad)">tushib boryapti</b> — ${falling.slice(0, 6).map(r => esc(r.s.name)).join(", ")}` : ""}.</div>` : ""}
+  </div>`;
+}
+function hardQHtml(g, ts) {
+  const all = hardQuestions(g, ts), hq = all.filter(q => q.pct < 60).slice(0, 15);
+  if (!all.length) return "";
+  const nm = sid => esc(stName(g, sid) || sid);
+  return `<div class="card"><h2>❌ Ko‘p xato qilinadigan savollar <small>(60% dan kam to‘g‘ri topilgan)</small></h2>
+    ${hq.length ? hq.map(q => `<div class="hq"><div class="hqT"><b>${esc(q.t.cfg.title)}</b> · <b>${esc(q.lab)}-savol</b> <span class="mut">(to‘g‘ri: ${q.key})</span></div>
+      <div class="hqB"><div class="tr"><i style="width:${Math.max(2, q.pct)}%;background:${q.pct < 30 ? "#dc2626" : q.pct < 50 ? "#f59e0b" : "#eab308"}"></i></div><b class="num">${q.pct}%</b></div>
+      <div class="small mut">${q.bad}/${q.n} o‘quvchi xato qildi${q.top ? ` · ko‘p tanlangan noto‘g‘ri javob: <b>${q.top[0]}</b> (${q.top[1]} ta)` : ""}${q.who.length && q.who.length <= 10 ? `<br>Xato qilganlar: ${q.who.map(nm).join(", ")}` : ""}</div></div>`).join("")
+      : `<div class="small mut">Barcha savollar 60% va undan ko‘p to‘g‘ri topilgan 👍</div>`}
+    <div class="small mut" style="margin-top:8px">Jami ${all.length} ta savol tahlil qilindi. Bu savollar mavzusini qayta tushuntirish tavsiya etiladi.</div></div>`;
+}
+/* O‘quvchi sahifasi: qaysi savollarda xato qilgan (oxirgi 3 test) */
+function studentMistakesHtml(g, sid) {
+  const ts = regTests(g).filter(t => t.blanks.some(b => b.sid === sid)).slice(-3).reverse();
+  if (!ts.length) return "";
+  return `<div class="card"><h2>❌ Xato qilgan savollari <small>(oxirgi ${ts.length} ta test)</small></h2>${ts.map(t => {
+    const b = t.blanks.find(x => x.sid === sid), a = scoreOf(t, b).a, others = t.blanks.filter(x => x.sid && x.sid !== sid).map(x => scoreOf(t, x).a);
+    const items = qItems(t).filter(q => q.key >= 0 && q.get(a) !== q.key).map(q => { const v = q.get(a), pe = others.length ? others.filter(o => q.get(o) === q.key).length / others.length : 0; return `<span class="a ${v === -1 ? "emp" : "bad"}${pe >= 0.7 ? " hot" : ""}" title="${Math.round(pe * 100)}% boshqalar topgan">${q.lab}${v >= 0 ? q.L[v] : "–"}→${q.L[q.key]}</span>`; });
+    return `<div style="margin-bottom:12px"><div class="small"><b>${esc(t.cfg.title)}</b> · ${fmtDate(t.date)} · ${items.length} ta xato</div><div class="ans" style="margin-top:6px">${items.join("") || `<span class="small mut">Xato yo‘q 👍</span>`}</div></div>`;
+  }).join("")}<div class="small mut">🔥 qizil hoshiyali — guruhning 70%+ qismi topgan, lekin bu o‘quvchi xato qilgan savol.</div></div>`;
+}
+
+/* ---- Milliy sertifikat statistikasi ---- */
+const MS_LABS = [...MS.mc.map(m => String(m.q)), ...MS.wr.map(m => m.q + m.p)];
+const msTopic = i => RASCH_ALG.includes(i) ? "Algebra" : "Geometriya";
+function msStatData(cs, gid) {
+  const per = cs.map(c => c.rows.filter(e => e.b.sid && (!gid || (e.g && e.g.id === gid))));
+  const map = new Map();
+  per.forEach((rows, ci) => rows.forEach(e => { let o = map.get(e.b.sid); if (!o) { const f = stAny(e.b.sid, e.g); o = { sid: e.b.sid, name: f ? f.s.name : e.b.sid, g: f ? f.g : e.g, seq: [] }; map.set(e.b.sid, o); } o.seq.push({ ci, r: e.r, v: msVec(e.t, e.b) }); }));
+  return { per, studs: [...map.values()] };
+}
+function viewMSStats(cs) {
+  const gs = [...new Set(cs.flatMap(c => c.groups))], gid = gs.find(g => g.id === ui.msg) ? ui.msg : "";
+  const { per, studs } = msStatData(cs, gid), lab = cs.map(c => c.title || "mock");
+  const mean = (rows, f) => { const v = rows.map(f).filter(x => x != null); return v.length ? r1(avg(v)) : null; };
+  const share = (e, idx) => { const v = msVec(e.t, e.b); return idx.filter(i => v[i]).length / idx.length * 100; }, ALLI = [...Array(55).keys()];
+  const mBall = per.map(r => mean(r, e => e.r.ball)), mAlg = per.map(r => mean(r, e => share(e, RASCH_ALG))), mGeo = per.map(r => mean(r, e => share(e, RASCH_GEO))), mAll = per.map(r => mean(r, e => share(e, ALLI)));
+  const li = per.length - 1, lastAvg = mBall[li], prevAvg = li > 0 ? mBall[li - 1] : null;
+  const cert = per[li].filter(e => e.r.ball != null && e.r.ball >= 46).length;
+  let h = gs.length > 1 ? `<div class="card"><label class="f">Guruh<select id="msG2"><option value="">Barcha guruhlar</option>${gs.map(g => `<option value="${g.id}" ${g.id === gid ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</select></label></div>` : "";
+  h += `<div class="kpis"><div class="kpi"><span>Mocklar</span><b>${cs.length}</b><span>${studs.length} o‘quvchi</span></div>
+    <div class="kpi"><span>To‘g‘ri javoblar — oxirgi mock</span><b>${mAll[li] ?? "—"}%</b>${li > 0 && mAll[li] != null && mAll[li - 1] != null ? `<em class="${mAll[li] >= mAll[li - 1] ? "up" : "down"}">${mAll[li] >= mAll[li - 1] ? "▲ +" : "▼ "}${r1(mAll[li] - mAll[li - 1])}% oldingiga nisbatan</em>` : `<span>o‘rtacha ball: ${lastAvg ?? "—"}</span>`}</div>
+    <div class="kpi"><span>Sertifikat (46+) — oxirgi</span><b>${cert}<span style="font-size:14px;color:var(--mut)"> / ${per[li].length}</span></b></div>
+    <div class="kpi"><span>Algebra / Geometriya</span><b style="font-size:20px">${mAlg[li] ?? "—"}% / ${mGeo[li] ?? "—"}%</b><span>to‘g‘ri javoblar, oxirgi mock</span></div></div>`;
+  h += `<div class="card"><h2>Mocklar bo‘yicha to‘g‘ri javoblar <small>(o‘rtacha %)</small></h2><div class="legend"><span><i style="background:#4f46e5"></i>Umumiy</span><span><i style="background:#16a34a"></i>Algebra</span><span><i style="background:#d97706"></i>Geometriya</span></div>
+    ${lineChart(cs.map(c => shortDate(c.date)), [{ name: "Umumiy", values: mAll, color: "#4f46e5" }, { name: "Algebra", values: mAlg, color: "#16a34a" }, { name: "Geometriya", values: mGeo, color: "#d97706" }], { tip: i => lab[i] })}
+    <div class="small mut" style="margin-top:6px">Rasch bali o‘quvchilarni bir-biriga solishtiradi, shu sababli har bir mockning o‘rtacha bali doim 50 atrofida bo‘ladi. Guruhning haqiqiy o‘sishi esa to‘g‘ri javoblar foizida ko‘rinadi. O‘rtacha ball: ${mBall.map((v, i) => `${esc(lab[i])} — ${v ?? "—"}`).join(", ")}.</div></div>`;
+  // o‘sish va pasayish
+  const two = studs.filter(o => o.seq.length >= 2 && o.seq[o.seq.length - 1].r.ball != null && o.seq[o.seq.length - 2].r.ball != null).map(o => { const a = o.seq[o.seq.length - 2].r, b = o.seq[o.seq.length - 1].r; return { o, a, b, d: b.ball - a.ball }; });
+  const up = two.filter(x => x.d >= 2).sort((p, q) => q.d - p.d), dn = two.filter(x => x.d <= -2).sort((p, q) => p.d - q.d), gc = two.filter(x => x.a.baho !== x.b.baho);
+  const link = o => o.g ? `${o.g.id}/${o.sid}` : "";
+  const list = (arr) => arr.length ? arr.slice(0, 8).map(x => moveRow(x.o.name, x.o.sid, x.a.ball, x.b.ball, "", `${x.a.baho}→${x.b.baho}`, link(x.o))).join("") : `<div class="small mut" style="padding:8px 0">Yo‘q</div>`;
+  h += two.length ? `<div class="card"><h2>📈 O‘sish va 📉 pasayish <small>(oxirgi ikki mock bo‘yicha, ball)</small></h2>
+    <div class="two"><div><div class="stH up">📈 O‘syapti (${up.length})</div>${list(up)}</div><div><div class="stH down">📉 Pasaymoqda (${dn.length})</div>${list(dn)}</div></div>
+    ${gc.length ? `<div class="stH" style="margin-top:14px">🔁 Bahosi o‘zgarganlar</div>${gc.sort((p, q) => q.d - p.d).map(x => `<div class="srow" data-s="${link(x.o)}"><span class="idb">${x.o.sid}</span><span class="nm">${esc(x.o.name)}</span>${msBadge(x.a)}<span class="mut">→</span>${msBadge(x.b)}</div>`).join("")}` : ""}</div>`
+    : `<div class="card"><h2>📈 O‘sish va 📉 pasayish</h2><div class="small mut">O‘zgarishni ko‘rish uchun o‘quvchilar kamida 2 ta mock topshirgan bo‘lishi kerak.</div></div>`;
+  // doim xato qilinadigan savollar (pozitsiya bo‘yicha)
+  const qp = MS_LABS.map((l, i) => { const ps = per.map(rows => rows.length ? Math.round(rows.filter(e => msVec(e.t, e.b)[i]).length / rows.length * 100) : null); const v = ps.filter(x => x != null); return { i, l, ps, avg: v.length ? Math.round(avg(v)) : null, low: v.filter(x => x < 50).length, n: v.length }; }).filter(q => q.avg != null);
+  const hard = qp.slice().sort((a, b) => a.avg - b.avg).slice(0, 15);
+  const chip = p => p == null ? `<span class="pq g0">—</span>` : `<span class="pq ${p >= 70 ? "g5" : p >= 40 ? "g3" : "g2"}">${p}%</span>`;
+  h += `<div class="card"><h2>❌ Ko‘p xato qilinadigan savollar <small>(barcha mocklarda o‘rtacha % to‘g‘ri)</small></h2>
+    <div class="tscroll"><table><tr><th>Savol</th><th>Bo‘lim</th><th class="num">O‘rtacha</th>${cs.map((c, i) => `<th class="num">${esc(lab[i])}</th>`).join("")}</tr>
+    ${hard.map(q => `<tr><td><b>${q.l}</b>${q.n >= 2 && q.low === q.n ? ` <span class="pq g2" title="barcha mocklarda 50% dan kam">doim</span>` : ""}</td><td class="small">${msTopic(q.i)}</td><td class="num"><b>${q.avg}%</b></td>${q.ps.map(p => `<td class="num">${chip(p)}</td>`).join("")}</tr>`).join("")}</table></div>
+    <div class="small mut" style="margin-top:8px">Har bir mockda shu tartib raqamli savol bir xil mavzudan bo‘ladi, shuning uchun “doim qiyin” savollar (“doim” belgisi — barcha mocklarda 50% dan kam) o‘sha mavzuni qayta o‘tish kerakligini bildiradi.</div></div>`;
+  // har bir savol bo‘yicha issiqlik xaritasi
+  h += `<div class="card"><h2>Savollar xaritasi <small>(barcha mocklar bo‘yicha o‘rtacha % to‘g‘ri)</small></h2><div class="qstat">${qp.map(q => `<div class="qs ${q.avg >= 70 ? "g5" : q.avg >= 40 ? "g3" : "g2"}"><b>${q.l}</b>${q.avg}%</div>`).join("")}</div></div>`;
+  // har bir o‘quvchining doim xato qiladigan savollari
+  const per2 = studs.filter(o => o.seq.length >= 2).map(o => ({ o, miss: MS_LABS.map((l, i) => o.seq.every(s => !s.v[i]) ? i : -1).filter(i => i >= 0) })).filter(x => x.miss.length).sort((a, b) => b.miss.length - a.miss.length);
+  if (per2.length) h += `<div class="card"><h2>🔁 Har doim xato qiladigan savollari <small>(topshirgan barcha mocklarida xato)</small></h2>${per2.slice(0, 30).map(x => `<div class="srow" data-s="${link(x.o)}" style="align-items:flex-start"><span class="idb">${x.o.sid}</span><span class="nm">${esc(x.o.name)}<small>${x.o.seq.length} ta mock · ${x.miss.length} ta savol</small><span class="ans" style="margin-top:4px">${x.miss.slice(0, 24).map(i => `<span class="a bad">${MS_LABS[i]}</span>`).join("")}${x.miss.length > 24 ? "…" : ""}</span></span></div>`).join("")}</div>`;
+  $("view").innerHTML = h;
+  if ($("msG2")) $("msG2").onchange = () => { ui.msg = $("msG2").value; viewMS(); };
+  $("view").querySelectorAll("[data-s]").forEach(el => el.onclick = () => { if (el.dataset.s) go(`#s/${el.dataset.s}`); });
+}
+function msStudentMissHtml(sid) {
+  const cs = msCohorts(), seq = cs.map(c => c.rows.find(e => e.b.sid === sid)).filter(Boolean);
+  if (!seq.length) return "";
+  const V = seq.map(e => msVec(e.t, e.b)), always = MS_LABS.map((l, i) => V.every(v => !v[i]) ? i : -1).filter(i => i >= 0);
+  const alg = always.filter(i => RASCH_ALG.includes(i)).length, geo = always.length - alg;
+  return `<div class="card"><h2>❌ ${seq.length > 1 ? "Har doim xato qiladigan savollari" : "Xato qilgan savollari"} <small>(Milliy sertifikat${seq.length > 1 ? `, ${seq.length} ta mock` : ""})</small></h2>
+    <div class="small mut" style="margin-bottom:6px">Algebra: <b>${alg}</b> ta · Geometriya: <b>${geo}</b> ta</div>
+    <div class="ans">${always.map(i => `<span class="a bad">${MS_LABS[i]}</span>`).join("") || `<span class="small mut">Yo‘q 👍</span>`}</div></div>`;
+}
 
 /* ============================ TAHRIRLASH OYNASI (skaner joyida) ============================ */
 function bindEdits(after) {
@@ -2451,23 +2596,26 @@ function camCapture() {
 }
 function camReview() {
   const t = cam.t, g = cam.g, box = $("camList"); box.innerHTML = "";
-  const exist = new Set(t.blanks.map(b => b.sid).filter(Boolean));
-  const many = cam.items.length > 1;
+  const exist = new Set(t.blanks.map(b => b.sid).filter(Boolean)), many = cam.items.length > 1;
+  $("camRes").classList.toggle("full", !many);
   $("camEdit").style.display = many ? "none" : ""; $("camActs").style.display = ""; const dup0 = $("camDupBox"); if (dup0) dup0.remove();
   cam.items.forEach(b => {
     const sc = scoreOf(t, b), el = document.createElement("div"); el.className = "camItem";
-    const cv = drawOverlay(t, b); el.appendChild(cv);
-    const row = document.createElement("div"); row.className = "camRow";
-    row.innerHTML = `<select><option value="">— O‘quvchini tanlang —</option>${g.students.map(s => `<option value="${s.id}" ${s.id === b.sid ? "selected" : ""}>${s.id} · ${esc(s.name)}</option>`).join("")}</select><span class="score">${sc.ok}<small>/${sc.tot}${sc.pct != null ? " · " + sc.pct + "%" : ""}</small></span>${sc.pct != null ? gbadge(sc.pct) : ""}`;
-    const note = document.createElement("div"); note.className = "small";
-    const upd = () => { note.innerHTML = b.sid ? (exist.has(b.sid) ? `<span style="color:var(--warn)">⚠ Bu o‘quvchi avval skanerlangan — saqlasangiz yangisi bilan almashtiriladi</span>` : `<span style="color:var(--ok)">✓ ${b.manualSid ? "Tanlandi" : "ID " + b.sid + " avtomatik aniqlandi"}</span>`) : `<span style="color:var(--warn)">${b.detId ? "ID " + b.detId + " guruhda yo‘q" : "ID aniqlanmadi"} — o‘quvchini tanlang</span>`; };
-    row.querySelector("select").onchange = e => { b.sid = e.target.value || null; b.manualSid = true; upd(); };
-    if (many) { const eb = document.createElement("button"); eb.className = "btn s ebtn"; eb.textContent = "✎ Tahrirlash"; eb.onclick = () => openEditor(t, b, camReview); row.appendChild(eb); }
-    if (isMS(t)) { upd(); const ml = document.createElement("div"); ml.className = "small"; ml.style.padding = "0 10px 10px"; ml.innerHTML = `📝 1–35: <b>${sc.P1.ok}/${sc.P1.tot}</b> · ✍️ 36–45: <b>${sc.P2.ok}/${sc.P2.tot}</b>`; el.appendChild(row); el.appendChild(note); el.appendChild(ml); box.appendChild(el); return; }
-    if (isML(t)) { upd(); const ml = document.createElement("div"); ml.className = "small"; ml.style.padding = "0 10px 10px"; ml.innerHTML = `🎧 Tinglash <b>${sc.L.ok}/${sc.L.tot}</b> · 📖 O‘qish <b>${sc.R.ok}/${sc.R.tot}</b> · ✍️ yozma javoblar keyin “Skaner” bo‘limida tekshiriladi`; el.appendChild(row); el.appendChild(note); el.appendChild(ml); box.appendChild(el); return; }
-    upd(); el.appendChild(row); el.appendChild(note); box.appendChild(el);
+    const st = b.sid ? g.students.find(s => s.id === b.sid) : null;
+    const parts = isMS(t) ? `📝 1–35: <b>${sc.P1.ok}/${sc.P1.tot}</b> · ✍️ 36–45: <b>${sc.P2.ok}/${sc.P2.tot}</b>` : isML(t) ? `🎧 Tinglash <b>${sc.L.ok}/${sc.L.tot}</b> · 📖 O‘qish <b>${sc.R.ok}/${sc.R.tot}</b> · ✍️ yozma javoblar keyin` : sc.tot ? `To‘g‘ri <b>${sc.ok}</b> · Xato <b>${sc.bad}</b> · Bo‘sh <b>${sc.emp}</b>` : "";
+    const sum = document.createElement("div"); sum.className = "camSum";
+    sum.innerHTML = `<div class="cs1"><span>ID: <b>${esc(b.sid || b.detId || "—")}</b></span><span>To‘g‘ri: <b>${sc.ok} / ${sc.tot}</b>${sc.pct != null ? ` · ${sc.pct}%` : ""}</span></div>
+      ${st ? `<div class="cs2 ok">👤 ${esc(st.name)}</div>` : `<div class="cs2 warn">${b.detId ? `ID ${esc(b.detId)} ro‘yxatda yo‘q` : "ID aniqlanmadi"} — o‘quvchini tanlang</div><select class="csSel"><option value="">— O‘quvchini tanlang —</option>${g.students.map(s => `<option value="${s.id}">${s.id} · ${esc(s.name)}</option>`).join("")}</select>`}
+      ${b.sid && exist.has(b.sid) ? `<div class="cs3 warn">⚠ Bu o‘quvchi avval skanerlangan — saqlasangiz almashtirish so‘raladi</div>` : ""}
+      ${parts ? `<div class="cs3">${parts}</div>` : ""}
+      ${many ? `<button class="btn s ebtn" style="margin-top:6px">✎ Tahrirlash</button>` : ""}`;
+    const sel = sum.querySelector(".csSel"); if (sel) sel.onchange = e => { b.sid = e.target.value || null; b.manualSid = true; camReview(); };
+    const eb = sum.querySelector(".ebtn"); if (eb) eb.onclick = () => openEditor(t, b, camReview);
+    el.appendChild(sum);
+    const cv = drawOverlay(t, b); cv.className = "camImg"; cv.onclick = () => zoom(cv); el.appendChild(cv);
+    box.appendChild(el);
   });
-  $("camResTitle").textContent = `${cam.items.length} ta blanka o‘qildi`;
+  $("camResTitle").textContent = many ? `${cam.items.length} ta blanka o‘qildi` : (t.cfg.title || "Ko‘rib chiqish");
   $("camRes").classList.add("on");
 }
 function camResume(afterSave) {
@@ -2679,7 +2827,7 @@ function loadCanvas(b) { return new Promise(res => { if (b.canvas || !b.img) ret
 document.addEventListener("touchmove", e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
 /* ---- PWA ---- */
-const APP_VER = 22;
+const APP_VER = 23;
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => { r.update().catch(() => { }); document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => { }); }); }).catch(() => { });
