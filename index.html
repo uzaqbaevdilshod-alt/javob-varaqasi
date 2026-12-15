@@ -215,8 +215,27 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:#fafbfe}
 .camItem canvas{position:static;width:100%;height:auto;display:block}
 .camRow{display:flex;gap:8px;align-items:center;padding:10px 10px 4px}.camRow select{flex:1;min-width:0;padding:8px}
 .camItem .small{padding:0 10px 10px}
-.camActs{display:flex;gap:10px;position:sticky;bottom:0;background:#fff;padding-top:8px}.camActs .btn{flex:1;padding:14px;font-size:16px}
-#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:#0f172a;color:#fff;padding:11px 16px;border-radius:12px;z-index:95;font-size:14px;max-width:90vw;display:none;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.camActs{display:flex;gap:8px;position:sticky;bottom:0;background:#fff;padding-top:8px}.camActs .btn{flex:1;padding:14px 8px;font-size:15px}
+.camDup{background:#fff7e6;border:1px solid #fcd9a0;border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px}
+.ed{position:fixed;inset:0;background:#fff;z-index:100;display:none;flex-direction:column}.ed.on{display:flex}
+.edTop{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--line)}.edTop b{flex:1;text-align:center;font-size:16px}
+.edBack{display:flex;align-items:center;gap:2px;border:0;background:none;color:var(--pri);font-size:15px;font-weight:600;padding:6px;cursor:pointer}.edBack svg{width:20px;height:20px}
+.edSc{font-size:14px;color:var(--mut);min-width:88px;text-align:right}.edSc b{color:var(--ink)}
+.edBody{flex:1;overflow:auto;overscroll-behavior:contain;padding-bottom:20px}
+.edName{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+.edId{display:flex;gap:8px;background:#2563eb;padding:10px}.edId input{border:0;border-radius:10px;padding:10px;font-size:16px;min-width:0}.edId input:first-child{width:86px;flex:none;text-align:center;font-weight:700;letter-spacing:1px}.edId input:last-child{flex:1}.edId input[readonly]{background:#eef2ff}
+.edHint{padding:8px 12px;border-bottom:1px solid var(--line2)}
+.edSec{padding:14px 12px 6px;font-weight:700;font-size:14px;background:#f8f9fc;border-bottom:1px solid var(--line2)}.edSec small{font-weight:400;color:var(--mut)}
+.edq{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line2)}
+.edq.man{background:#f5f3ff}.edq.dbl{background:#fffbeb}
+.edl{width:46px;flex:none;font-weight:700;font-size:15px;position:relative}.edm{display:none;font-style:normal;color:var(--pri);margin-left:3px;font-size:13px}.edq.man .edm{display:inline}
+.edc canvas{display:block;border-radius:8px}
+.edb{display:grid;margin-top:4px}.edb button{justify-self:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#f1f3f7;color:#475569;font-weight:700;font-size:14px;cursor:pointer}
+.edb button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.edt{border:1px solid var(--line);background:#eef0f4;color:#64748b;border-radius:18px;padding:8px 18px;font-weight:700;font-size:14px;cursor:pointer}.edt.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.edBot{padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}.edBot .btn{width:100%;padding:14px;font-size:16px}
+.ebtn{white-space:nowrap}
+#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:#0f172a;color:#fff;padding:11px 16px;border-radius:12px;z-index:120;font-size:14px;max-width:90vw;display:none;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 #instBar{display:none;background:#fff8e6;border-bottom:1px solid #f3e2b0;font-size:13.5px;padding:9px 0}
 .fab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:15;border-radius:18px;padding:14px 18px;box-shadow:0 8px 24px rgba(79,70,229,.35)}
 @media(max-width:600px){.card{padding:15px}.kpi b{font-size:21px}}
@@ -237,9 +256,10 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:#fafbfe}
   <div class="camRes" id="camRes"><div class="camResIn">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b id="camResTitle" style="font-size:16px"></b></div>
     <div id="camList"></div>
-    <div class="camActs"><button class="btn" id="camRetake">↺ Qayta olish</button><button class="btn p" id="camSave">✓ Saqlash</button></div>
+    <div class="camActs" id="camActs"><button class="btn" id="camRetake">↺ Qayta olish</button><button class="btn" id="camEdit">✎ Tahrirlash</button><button class="btn p" id="camSave">✓ Saqlash</button></div>
   </div></div>
 </div>
+<div id="ed" class="ed"></div>
 <div id="toast"></div>
 
 <script id="core">
@@ -1666,12 +1686,13 @@ function renderBlanks(t, g) {
     else chip = `<span class="chip warn">${b.detId ? `ID ${b.detId} guruhda yo‘q` : "ID aniqlanmadi"} — o‘quvchini tanlang</span>`;
     const bd = document.createElement("div"); bd.className = "bd";
     bd.innerHTML = `<div class="hd"><select><option value="">— O‘quvchini tanlang —</option>${g.students.map(s => `<option value="${s.id}" ${s.id === b.sid ? "selected" : ""}>${s.id} · ${esc(s.name)}</option>`).join("")}</select>
-      <span class="score">${sc.ok}<small>/${sc.tot}${sc.pct != null ? " · " + sc.pct + "%" : ""}</small></span><button class="ib" title="O‘chirish" style="width:34px;height:34px">✕</button></div>
+      <span class="score">${sc.ok}<small>/${sc.tot}${sc.pct != null ? " · " + sc.pct + "%" : ""}</small></span><button class="btn s ebtn" data-ed>✎ Tahrirlash</button><button class="ib" title="O‘chirish" style="width:34px;height:34px">✕</button></div>
       ${chip}${sc.pct != null ? " " + gbadge(sc.pct) : ""}
       <div class="ans">${sc.a.map((v, i) => { const kk = t.key[i] ?? -1; const cl = v === -2 ? "mul" : v === -1 ? "emp" : kk < 0 ? "" : v === kk ? "ok" : "bad"; return `<span class="a ${cl}${b.over && b.over[i] !== undefined ? " ed" : ""}" data-i="${i}">${i + 1}${letter(v)}</span>`; }).join("")}</div>
       <div class="small mut" style="margin-top:8px">${esc(b.src)}${b.ts ? " · " + new Date(b.ts).toLocaleString() : ""}</div>`;
     bd.querySelector("select").onchange = e => { b.sid = e.target.value || null; b.manualSid = true; saveTest(t); renderBlanks(t, g); };
     bd.querySelector(".ib").onclick = () => confirmBox("Bu natija o‘chirilsinmi?", "O‘chirish", () => { t.blanks = t.blanks.filter(x => x !== b); saveTest(t); renderBlanks(t, g); refreshBar(); });
+    bd.querySelector("[data-ed]").onclick = () => openEditor(t, b, () => { saveTest(t); renderBlanks(t, g); refreshBar(); });
     bd.querySelector(".ans").onclick = e => { const s = e.target.closest(".a"); if (!s) return; const i = +s.dataset.i, cur = answersOf(t, b)[i]; b.over = b.over || {}; b.over[i] = cur < 0 ? 0 : cur + 1 >= t.cfg.K ? -1 : cur + 1; saveTest(t); renderBlanks(t, g); };
     el.appendChild(bd); box.appendChild(el);
   });
@@ -1713,8 +1734,8 @@ function tabResults(t, g) {
     <div class="kpi"><span>O‘rtacha</span><b>${a ?? "—"}%</b>${gbadge(a)}</div><div class="kpi"><span>Eng yuqori</span><b>${pcts.length ? Math.max(...pcts) : "—"}%</b></div><div class="kpi"><span>Eng past</span><b>${pcts.length ? Math.min(...pcts) : "—"}%</b></div></div>`;
   h += `<div class="card"><h2>Baholar taqsimoti</h2>${distHtml(pcts)}</div>`;
   h += `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Natijalar</h2><span class="btns">${expBtns("rx")}<button class="btn s" id="rCsv">${IC.csv} CSV</button><button class="btn s" id="rCopy">📋 Nusxa</button></span></div>
-    <div class="search" style="margin:4px 0 8px">${IC.search}<input type="search" class="fq" data-k="rq" placeholder="ID yoki ism-familiya bo‘yicha qidirish" value="${esc(ui.rq || "")}" autocomplete="off"></div><div class="small mut fqn" style="margin:0 2px 6px"></div><div class="tscroll"><table><tr><th>#</th><th>ID</th><th>O‘quvchi</th><th class="num">To‘g‘ri</th><th class="num">Xato</th><th class="num">Bo‘sh</th><th class="num">%</th><th>Baho</th></tr>
-    ${rows.map((r, i) => `<tr data-fid="${r.b.sid || ""}" data-fnm="${esc(r.name || "aniqlanmagan")}" ${r.b.sid ? `class="cl" data-s="${r.b.sid}"` : ""}><td>${i + 1}</td><td>${r.b.sid ? `<span class="idb">${r.b.sid}</span>` : ""}</td><td>${r.name ? esc(r.name) : `<span style="color:var(--warn)">aniqlanmagan</span>`}</td><td class="num"><b>${r.s.ok}</b></td><td class="num">${r.s.bad}</td><td class="num">${r.s.emp}</td><td class="num"><b>${r.s.pct ?? "—"}</b></td><td>${gbadge(r.s.pct)}</td></tr>`).join("")}</table></div>
+    <div class="search" style="margin:4px 0 8px">${IC.search}<input type="search" class="fq" data-k="rq" placeholder="ID yoki ism-familiya bo‘yicha qidirish" value="${esc(ui.rq || "")}" autocomplete="off"></div><div class="small mut fqn" style="margin:0 2px 6px"></div><div class="tscroll"><table><tr><th>#</th><th>ID</th><th>O‘quvchi</th><th class="num">To‘g‘ri</th><th class="num">Xato</th><th class="num">Bo‘sh</th><th class="num">%</th><th>Baho</th><th></th></tr>
+    ${rows.map((r, i) => `<tr data-fid="${r.b.sid || ""}" data-fnm="${esc(r.name || "aniqlanmagan")}" ${r.b.sid ? `class="cl" data-s="${r.b.sid}"` : ""}><td>${i + 1}</td><td>${r.b.sid ? `<span class="idb">${r.b.sid}</span>` : ""}</td><td>${r.name ? esc(r.name) : `<span style="color:var(--warn)">aniqlanmagan</span>`}</td><td class="num"><b>${r.s.ok}</b></td><td class="num">${r.s.bad}</td><td class="num">${r.s.emp}</td><td class="num"><b>${r.s.pct ?? "—"}</b></td><td>${gbadge(r.s.pct)}</td><td><button class="ib" title="Tahrirlash" data-e="${t.id}/${r.b.id}">✏️</button></td></tr>`).join("")}</table></div>
     ${missing.length ? `<div class="small mut" style="margin-top:10px"><b>Topshirmagan (${missing.length}):</b> ${missing.map(s => `${s.id} ${esc(s.name)}`).join(", ")}</div>` : ""}</div>`;
   h += `<div class="card"><h2>Savollar tahlili <small>(necha foiz to‘g‘ri topgan)</small></h2><div class="qstat">${Array.from({ length: t.cfg.N }, (_, i) => {
     if ((t.key[i] ?? -1) < 0) return `<div class="qs" style="background:var(--line2)"><b>${i + 1}</b><span class="mut">—</span></div>`;
@@ -1723,7 +1744,7 @@ function tabResults(t, g) {
     <div class="small mut" style="margin-top:10px">Qizil — ko‘pchilik xato qilgan savollar: mavzuni qayta tushuntirish kerak bo‘lishi mumkin.</div></div>`;
   $("view").innerHTML = h;
   $("view").querySelectorAll("[data-s]").forEach(el => el.onclick = () => go(`#s/${g.id}/${el.dataset.s}`));
-  bindFilter(t, "rq", "tr[data-fid]");
+  bindEdits(() => { tabResults(t, g); refreshBar(); }); bindFilter(t, "rq", "tr[data-fid]");
   const table = () => [["#", "ID", "Ism familiya", "To'g'ri", "Xato", "Bo'sh", "Jami", "Foiz", "Baho", ...Array.from({ length: t.cfg.N }, (_, i) => String(i + 1))], ["", "", "KALIT", "", "", "", "", "", "", ...t.key.map(letter)],
     ...rows.map((r, i) => [i + 1, r.b.sid || "", r.name || "aniqlanmagan", r.s.ok, r.s.bad, r.s.emp, r.s.tot, r.s.pct ?? "", grade(r.s.pct).g || "", ...r.s.a.map(letter)])];
   bindExp("rx", () => testReportSpec(t, g), `${safeName(t.cfg.title)}-natijalar`);
@@ -1832,7 +1853,7 @@ function renderBlanksML(t, g) {
     const a = sc.a, bd = document.createElement("div"); bd.className = "bd";
     const chips = s => ML.mc.map((m, i) => ({ m, i })).filter(o => o.m.s === s).sort((p, q) => p.m.q - q.m.q).map(({ m, i }) => { const v = a[i], kk = t.key.mc[i] ?? -1; const cl = v === -2 ? "mul" : v === -1 ? "emp" : kk < 0 ? "" : v === kk ? "ok" : "bad"; return `<span class="a ${cl}${b.over && b.over[i] !== undefined ? " ed" : ""}" data-i="${i}">${m.q}${v >= 0 ? ML_LETTERS[v] : v === -2 ? "?" : "–"}</span>`; }).join("");
     bd.innerHTML = `<div class="hd"><select><option value="">— O‘quvchini tanlang —</option>${g.students.map(s => `<option value="${s.id}" ${s.id === b.sid ? "selected" : ""}>${s.id} · ${esc(s.name)}</option>`).join("")}</select>
-      <span class="score">${sc.ok}<small>/${sc.tot}${sc.pct != null ? " · " + sc.pct + "%" : ""}</small></span><button class="ib" title="O‘chirish" style="width:34px;height:34px">✕</button></div>
+      <span class="score">${sc.ok}<small>/${sc.tot}${sc.pct != null ? " · " + sc.pct + "%" : ""}</small></span><button class="btn s ebtn" data-ed>✎ Tahrirlash</button><button class="ib" title="O‘chirish" style="width:34px;height:34px">✕</button></div>
       ${chip}${sc.pct != null ? " " + gbadge(sc.pct) : ""}
       <div class="mlSc"><span>🎧 Tinglash <b>${sc.L.ok}/${sc.L.tot}</b></span><span>📖 O‘qish <b>${sc.R.ok}/${sc.R.tot}</b></span></div>
       <button class="btn s ${sc.pend ? "p" : ""}" data-wr style="margin-top:8px">✍️ Yozma javoblar${sc.pend ? `: ${sc.pend} ta tekshirilmagan` : " — tekshirilgan ✓"}</button>
@@ -1841,6 +1862,7 @@ function renderBlanksML(t, g) {
       <div class="small mut" style="margin-top:8px">${esc(b.src)}${b.ts ? " · " + new Date(b.ts).toLocaleString() : ""}</div>`;
     bd.querySelector("select").onchange = e => { b.sid = e.target.value || null; b.manualSid = true; saveTest(t); renderBlanksML(t, g); };
     bd.querySelector(".ib").onclick = () => confirmBox("Bu natija o‘chirilsinmi?", "O‘chirish", () => { t.blanks = t.blanks.filter(x => x !== b); saveTest(t); renderBlanksML(t, g); refreshBar(); });
+    bd.querySelector("[data-ed]").onclick = () => openEditor(t, b, () => { saveTest(t); renderBlanksML(t, g); refreshBar(); });
     bd.querySelector("[data-wr]").onclick = () => mlMarkDlg(t, b, () => renderBlanksML(t, g));
     bd.querySelectorAll(".ans").forEach(an => an.onclick = e => { const s = e.target.closest(".a"); if (!s) return; const i = +s.dataset.i, n = ML.mc[i].o.length, c0 = mlAnswers(t, b)[i]; b.over = b.over || {}; b.over[i] = c0 < 0 ? 0 : c0 + 1 >= n ? -1 : c0 + 1; saveTest(t); renderBlanksML(t, g); });
     el.appendChild(bd); box.appendChild(el);
@@ -1857,8 +1879,8 @@ function tabResultsML(t, g) {
   h += `<div class="kpis"><div class="kpi"><span>Topshirdi</span><b>${t.blanks.length}${g.students.length ? `<span style="font-size:14px;color:var(--mut)"> / ${g.students.length}</span>` : ""}</b></div>
     <div class="kpi"><span>O‘rtacha</span><b>${a ?? "—"}%</b>${gbadge(a)}</div><div class="kpi"><span>🎧 Tinglash (o‘rtacha)</span><b>${aL}<span style="font-size:14px;color:var(--mut)"> / ${rows[0].s.L.tot}</span></b></div><div class="kpi"><span>📖 O‘qish (o‘rtacha)</span><b>${aR}<span style="font-size:14px;color:var(--mut)"> / ${rows[0].s.R.tot}</span></b></div></div>`;
   h += `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Natijalar</h2><span class="btns">${expBtns("rx")}<button class="btn s" id="rCsv">${IC.csv} CSV</button></span></div>
-    <div class="search" style="margin:4px 0 8px">${IC.search}<input type="search" class="fq" data-k="rq" placeholder="ID yoki ism-familiya bo‘yicha qidirish" value="${esc(ui.rq || "")}" autocomplete="off"></div><div class="small mut fqn" style="margin:0 2px 6px"></div><div class="tscroll"><table><tr><th>#</th><th>ID</th><th>O‘quvchi</th><th class="num">Tinglash</th><th class="num">O‘qish</th><th class="num">Jami</th><th class="num">%</th><th>Baho</th></tr>
-    ${rows.map((r, i) => `<tr data-fid="${r.b.sid || ""}" data-fnm="${esc(r.name || "aniqlanmagan")}" ${r.b.sid ? `class="cl" data-s="${r.b.sid}"` : ""}><td>${i + 1}</td><td>${r.b.sid ? `<span class="idb">${r.b.sid}</span>` : ""}</td><td>${r.name ? esc(r.name) : `<span style="color:var(--warn)">aniqlanmagan</span>`}${r.s.pend ? ` <span class="small" style="color:var(--warn)">✍️${r.s.pend}</span>` : ""}</td><td class="num">${r.s.L.ok}/${r.s.L.tot}</td><td class="num">${r.s.R.ok}/${r.s.R.tot}</td><td class="num"><b>${r.s.ok}</b>/${r.s.tot}</td><td class="num"><b>${r.s.pct ?? "—"}</b></td><td>${gbadge(r.s.pct)}</td></tr>`).join("")}</table></div>
+    <div class="search" style="margin:4px 0 8px">${IC.search}<input type="search" class="fq" data-k="rq" placeholder="ID yoki ism-familiya bo‘yicha qidirish" value="${esc(ui.rq || "")}" autocomplete="off"></div><div class="small mut fqn" style="margin:0 2px 6px"></div><div class="tscroll"><table><tr><th>#</th><th>ID</th><th>O‘quvchi</th><th class="num">Tinglash</th><th class="num">O‘qish</th><th class="num">Jami</th><th class="num">%</th><th>Baho</th><th></th></tr>
+    ${rows.map((r, i) => `<tr data-fid="${r.b.sid || ""}" data-fnm="${esc(r.name || "aniqlanmagan")}" ${r.b.sid ? `class="cl" data-s="${r.b.sid}"` : ""}><td>${i + 1}</td><td>${r.b.sid ? `<span class="idb">${r.b.sid}</span>` : ""}</td><td>${r.name ? esc(r.name) : `<span style="color:var(--warn)">aniqlanmagan</span>`}${r.s.pend ? ` <span class="small" style="color:var(--warn)">✍️${r.s.pend}</span>` : ""}</td><td class="num">${r.s.L.ok}/${r.s.L.tot}</td><td class="num">${r.s.R.ok}/${r.s.R.tot}</td><td class="num"><b>${r.s.ok}</b>/${r.s.tot}</td><td class="num"><b>${r.s.pct ?? "—"}</b></td><td>${gbadge(r.s.pct)}</td><td><button class="ib" title="Tahrirlash" data-e="${t.id}/${r.b.id}">✏️</button></td></tr>`).join("")}</table></div>
     ${missing.length ? `<div class="small mut" style="margin-top:10px"><b>Topshirmagan (${missing.length}):</b> ${missing.map(s => `${s.id} ${esc(s.name)}`).join(", ")}</div>` : ""}</div>`;
   const qs = s => ML_ITEMS.filter(it => it.s === s).map(it => {
     let p = null, lab = `${it.q}`;
@@ -1869,7 +1891,7 @@ function tabResultsML(t, g) {
   h += `<div class="card"><h2>Savollar tahlili <small>(necha foiz to‘g‘ri topgan)</small></h2><div class="small mut" style="margin:4px 0 6px">🎧 Tinglash</div><div class="qstat">${qs("L")}</div><div class="small mut" style="margin:12px 0 6px">📖 O‘qish</div><div class="qstat">${qs("R")}</div></div>`;
   $("view").innerHTML = h;
   $("view").querySelectorAll("[data-s]").forEach(el => el.onclick = () => go(`#s/${g.id}/${el.dataset.s}`));
-  bindFilter(t, "rq", "tr[data-fid]");
+  bindEdits(() => { tabResultsML(t, g); refreshBar(); }); bindFilter(t, "rq", "tr[data-fid]");
   bindExp("rx", () => testReportSpec(t, g), `${safeName(t.cfg.title)}-natijalar`);
   $("rCsv").onclick = () => {
     const head = ["#", "ID", "Ism familiya", "Tinglash", "O'qish", "Jami", "Maks", "Foiz", "Baho", "Maxsus kod", ...ML_ITEMS.map(it => it.s + it.q)];
@@ -2039,7 +2061,7 @@ function renderBlanksMS(t, g) {
     else chip = `<span class="chip warn">${b.detId ? `ID ${b.detId} guruhda yo‘q` : "ID aniqlanmadi"} — o‘quvchini tanlang</span>`;
     const bd = document.createElement("div"); bd.className = "bd";
     bd.innerHTML = `<div class="hd"><select><option value="">— O‘quvchini tanlang —</option>${g.students.map(s => `<option value="${s.id}" ${s.id === b.sid ? "selected" : ""}>${s.id} · ${esc(s.name)}</option>`).join("")}</select>
-      <span class="score">${rr && rr.ball != null ? f2(rr.ball) : sc.ok}<small>${rr && rr.ball != null ? " ball" : "/" + sc.tot}</small></span><button class="ib" title="O‘chirish" style="width:34px;height:34px">✕</button></div>
+      <span class="score">${rr && rr.ball != null ? f2(rr.ball) : sc.ok}<small>${rr && rr.ball != null ? " ball" : "/" + sc.tot}</small></span><button class="btn s ebtn" data-ed>✎ Tahrirlash</button><button class="ib" title="O‘chirish" style="width:34px;height:34px">✕</button></div>
       ${chip}${rr && rr.ball != null ? " " + msBadge(rr) : ""}
       <div class="mlSc"><span>📝 1–35: <b>${sc.P1.ok}/${sc.P1.tot}</b></span><span>✍️ 36–45: <b>${sc.P2.ok}/${sc.P2.tot}</b></span></div>
       <div class="small mut" style="margin-top:10px">1–35 (bosib tuzatish mumkin)</div>
@@ -2049,6 +2071,7 @@ function renderBlanksMS(t, g) {
       <div class="small mut" style="margin-top:8px">${esc(b.src)}${b.ts ? " · " + new Date(b.ts).toLocaleString() : ""}</div>`;
     bd.querySelector("select").onchange = e => { b.sid = e.target.value || null; b.manualSid = true; saveTest(t); renderBlanksMS(t, g); };
     bd.querySelector(".ib").onclick = () => confirmBox("Bu natija o‘chirilsinmi?", "O‘chirish", () => { t.blanks = t.blanks.filter(x => x !== b); saveTest(t); renderBlanksMS(t, g); refreshBar(); });
+    bd.querySelector("[data-ed]").onclick = () => openEditor(t, b, () => { saveTest(t); renderBlanksMS(t, g); refreshBar(); });
     bd.querySelector('[data-k="mc"]').onclick = e => { const s = e.target.closest(".a"); if (!s) return; const i = +s.dataset.i, n = MS.mc[i].o.length, c0 = msAnswers(t, b)[i]; b.over = b.over || {}; b.over[i] = c0 < 0 ? 0 : c0 + 1 >= n ? -1 : c0 + 1; saveTest(t); renderBlanksMS(t, g); };
     bd.querySelector('[data-k="wr"]').onclick = e => { const s = e.target.closest(".a"); if (!s) return; const i = +s.dataset.i; b.wo = b.wo || {}; b.wo[i] = !msWr(t, b)[i]; saveTest(t); renderBlanksMS(t, g); };
     el.appendChild(bd); box.appendChild(el);
@@ -2101,8 +2124,8 @@ function msCsv(rows, name) {
   const csv = [head, ...body].map(r => r.map(v => { v = String(v); return /[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }).join(";")).join("\r\n");
   download(name, new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
 }
-const msRowHtml = (e, grp) => { const r = e.r; return `<tr data-fid="${e.b.sid || ""}" data-fnm="${esc(e.name || "aniqlanmagan")}" ${e.b.sid && e.g ? `class="cl" data-s="${e.g.id}/${e.b.sid}"` : ""}><td>${r.rank ?? ""}</td><td>${e.b.sid ? `<span class="idb">${e.b.sid}</span>` : ""}</td><td>${e.name ? esc(e.name) : `<span style="color:var(--warn)">aniqlanmagan</span>`}</td>${grp ? `<td class="small">${esc(e.g ? e.g.name : "")}</td>` : ""}<td class="num">${f2(r.alg)}</td><td class="num">${f2(r.geo)}</td><td class="num"><b>${f2(r.ball)}</b></td><td>${msBadge(r)}</td><td class="num">${r.pct != null ? f1(r.pct) + "%" : "—"}</td><td class="num">${r.bmba != null ? f1(r.bmba) : "—"}</td><td class="num mut">${r.C}/55</td></tr>`; };
-const msHead = grp => `<tr><th>O‘rin</th><th>ID</th><th>O‘quvchi</th>${grp ? "<th>Guruh</th>" : ""}<th class="num">Algebra</th><th class="num">Geometriya</th><th class="num">Umumiy ball</th><th>Baho</th><th class="num">Foiz</th><th class="num">BMBA</th><th class="num">To‘g‘ri</th></tr>`;
+const msRowHtml = (e, grp) => { const r = e.r; return `<tr data-fid="${e.b.sid || ""}" data-fnm="${esc(e.name || "aniqlanmagan")}" ${e.b.sid && e.g ? `class="cl" data-s="${e.g.id}/${e.b.sid}"` : ""}><td>${r.rank ?? ""}</td><td>${e.b.sid ? `<span class="idb">${e.b.sid}</span>` : ""}</td><td>${e.name ? esc(e.name) : `<span style="color:var(--warn)">aniqlanmagan</span>`}</td>${grp ? `<td class="small">${esc(e.g ? e.g.name : "")}</td>` : ""}<td class="num">${f2(r.alg)}</td><td class="num">${f2(r.geo)}</td><td class="num"><b>${f2(r.ball)}</b></td><td>${msBadge(r)}</td><td class="num">${r.pct != null ? f1(r.pct) + "%" : "—"}</td><td class="num">${r.bmba != null ? f1(r.bmba) : "—"}</td><td class="num mut">${r.C}/55</td><td><button class="ib" title="Tahrirlash" data-e="${e.t.id}/${e.b.id}">✏️</button></td></tr>`; };
+const msHead = grp => `<tr><th>O‘rin</th><th>ID</th><th>O‘quvchi</th>${grp ? "<th>Guruh</th>" : ""}<th class="num">Algebra</th><th class="num">Geometriya</th><th class="num">Umumiy ball</th><th>Baho</th><th class="num">Foiz</th><th class="num">BMBA</th><th class="num">To‘g‘ri</th><th></th></tr>`;
 const msSort = list => list.slice().sort((a, b) => (a.r.rank ?? 1e9) - (b.r.rank ?? 1e9));
 
 function tabResultsMS(t, g) {
@@ -2128,7 +2151,7 @@ function tabResultsMS(t, g) {
   h += `<div class="card"><h2>Savollar tahlili <small>(necha foiz to‘g‘ri)</small></h2><div class="small mut" style="margin:4px 0 6px">📝 1–35</div><div class="qstat">${q1}</div><div class="small mut" style="margin:12px 0 6px">✍️ 36–45</div><div class="qstat">${q2}</div></div>`;
   $("view").innerHTML = h;
   $("view").querySelectorAll("[data-s]").forEach(el => el.onclick = () => go(`#s/${el.dataset.s}`));
-  bindFilter(t, "rq", "tr[data-fid]");
+  bindFilter(t, "rq", "tr[data-fid]"); bindEdits(() => { tabResultsMS(t, g); refreshBar(); });
   bindExp("rx", () => testReportSpecMS(t, g), `${safeName(t.cfg.title)}-natijalar`);
   $("rCsv").onclick = () => msCsv(mine, `${safeName(t.cfg.title)}-${safeName(g.name)}-rasch.csv`);
   $("goMS").onclick = () => { ui.msc = C.key; ui.msg = ""; go("#ms"); };
@@ -2177,7 +2200,7 @@ function viewMS() {
   $("msC").onchange = () => { ui.msc = $("msC").value; ui.msg = ""; viewMS(); };
   if ($("msG")) $("msG").onchange = () => { ui.msg = $("msG").value; viewMS(); };
   $("view").querySelectorAll("[data-s]").forEach(el => el.onclick = () => go(`#s/${el.dataset.s}`));
-  bindFilter({ id: "__ms" }, "mq", "tr[data-fid]");
+  bindFilter({ id: "__ms" }, "mq", "tr[data-fid]"); bindEdits(viewMS);
   const gname = gsel ? G(gsel).name : "";
   bindExp("mz", () => msReportSpec(C.title || "Milliy sertifikat", `${gname || C.groups.map(g => g.name).join(", ")} · ${fmtDate(C.date)} · Milliy sertifikat natijalari`, list, C, grp && !gsel), `${safeName(C.title)}${gname ? "-" + safeName(gname) : ""}-milliy-sertifikat`);
   $("mzCsv").onclick = () => msCsv(list, `${safeName(C.title)}${gname ? "-" + safeName(gname) : ""}-milliy-sertifikat.csv`);
@@ -2219,6 +2242,111 @@ function msStudentCard(sid) {
   if (!list.length) return "";
   return `<div class="card"><h2>🎓 Milliy sertifikat <small>(Rasch)</small></h2><div class="tscroll"><table><tr><th>Sana</th><th>Mock</th><th class="num">Algebra</th><th class="num">Geometriya</th><th class="num">Ball</th><th>Baho</th><th class="num">Foiz</th><th class="num">BMBA</th><th class="num">O‘rin</th></tr>
     ${list.slice().reverse().map(({ c, e }) => `<tr class="cl" data-t="${e.t.id}"><td>${fmtDate(e.t.date)}</td><td>${esc(c.title)}</td><td class="num">${f2(e.r.alg)}</td><td class="num">${f2(e.r.geo)}</td><td class="num"><b>${f2(e.r.ball)}</b></td><td>${msBadge(e.r)}</td><td class="num">${e.r.pct != null ? f1(e.r.pct) + "%" : "—"}</td><td class="num">${e.r.bmba != null ? f1(e.r.bmba) : "—"}</td><td class="num">${e.r.rank ?? "—"}/${c.R.N}</td></tr>`).join("")}</table></div></div>`;
+}
+
+
+/* ============================ TAHRIRLASH OYNASI (skaner joyida) ============================ */
+function bindEdits(after) {
+  $("view").querySelectorAll("[data-e]").forEach(el => el.onclick = e => {
+    e.stopPropagation(); const [tid, bid] = el.dataset.e.split("/"), t = tests.find(x => x.id === tid), b = t && t.blanks.find(x => x.id === bid);
+    if (b) openEditor(t, b, () => { saveTest(t); after(); });
+  });
+}
+/* Har bir savol: tepada varaqadagi doirachalarning asl rasmi, pastida A B C D tugmalari. 36–45: “To‘g‘ri” tugmasi. */
+function edSpec(t, b) {
+  if (isMS(t)) return {
+    W: MS.W, name: [MS.header[0], MS.header[1], MS.header[2] - MS.header[0], MS.header[3] - MS.header[1]], over: "over", key: t.key.mc,
+    mc: MS.mc.map((m, i) => ({ lab: String(m.q), pts: m.o, r: MS.r, L: MS_L, auto: mlDecide(b.fills[i], b.thr), key: t.key.mc[i] ?? -1 })),
+    wr: MS.wr.map((m, i) => ({ lab: m.q + m.p, pt: m.c, r: MS.r, auto: b.wfills[i] >= b.thr }))
+  };
+  if (isML(t)) return {
+    W: ML.W, name: null, idLen: 5,
+    mc: ML.mc.map((m, i) => ({ m, i })).sort((p, q) => (p.m.s > q.m.s ? 1 : p.m.s < q.m.s ? -1 : p.m.q - q.m.q)).map(({ m, i }) => ({ i, lab: (m.s === "L" ? "🎧" : "📖") + m.q, pts: m.o, r: ML.r, L: ML_LETTERS, auto: mlDecide(b.fills[i], b.thr), key: t.key.mc[i] ?? -1 })),
+    wr: []
+  };
+  const L = stripLayout(t.cfg.N, t.cfg.K, t.cfg.P, t.cfg.idGrid, t.cfg.lay), thr = thrOf(t);
+  const top = Math.min(...L.q.map(q => q.b[0][1])) - L.r * 3.2;
+  return {
+    W: L.W, name: top > 6 ? [0, 0, L.W, top] : null,
+    mc: L.q.map((q, i) => ({ lab: String(i + 1), pts: q.b, r: L.r, L: LET, auto: decide(b.fills[i], thr), key: t.key[i] ?? -1 })),
+    wr: []
+  };
+}
+const ed = {};
+function edFind(g, v, ml) { v = String(v || "").trim(); if (!v) return null; return g.students.find(s => s.id === v || (/^\d+$/.test(v) && +s.id === +v)) || null; }
+async function openEditor(t, b, onDone) {
+  await loadCanvas(b);
+  const g = G(t.groupId), S = edSpec(t, b), src = b.canvas, k = src ? src.width / S.W : 4;
+  const dr = { over: Object.assign({}, b.over || {}), wo: Object.assign({}, b.wo || {}) };
+  const st0 = b.sid ? g.students.find(s => s.id === b.sid) : null;
+  const box = $("ed"); box.classList.add("on"); document.body.style.overflow = "hidden";
+  const crop = (cv, x0, y0, w, h, dx, dy, dw, dh) => { if (!src) return; cv.getContext("2d").drawImage(src, x0 * k, y0 * k, w * k, h * k, dx, dy, dw, dh); };
+  const CELL = 46, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const rowMC = (it, i) => `<div class="edq" data-q="${i}"><div class="edl">${esc(it.lab)}<i class="edm">✎</i></div><div class="edc"><canvas width="${it.pts.length * CELL * dpr}" height="${CELL * dpr}" style="width:${it.pts.length * CELL}px;height:${CELL}px"></canvas><div class="edb" style="grid-template-columns:repeat(${it.pts.length},${CELL}px)">${it.pts.map((_, j) => `<button data-o="${j}">${it.L[j]}</button>`).join("")}</div></div></div>`;
+  const rowWR = (it, i) => `<div class="edq" data-w="${i}"><div class="edl">${esc(it.lab)}<i class="edm">✎</i></div><div class="edc" style="display:flex;align-items:center;gap:12px"><canvas width="${CELL * dpr}" height="${CELL * dpr}" style="width:${CELL}px;height:${CELL}px"></canvas><button class="edt">To‘g‘ri</button></div></div>`;
+  box.innerHTML = `<div class="edTop"><button class="edBack" id="edBack">${IC.back} Orqaga</button><b>Tahrirlash</b><span id="edSc" class="edSc"></span></div>
+    <div class="edBody" id="edBody">
+      ${S.name && src ? `<canvas id="edName" class="edName"></canvas>` : ""}
+      <div class="edId"><input id="edIdv" inputmode="numeric" maxlength="${S.idLen || 4}" placeholder="ID" value="${esc(b.sid || b.detId || "")}" autocomplete="off"><input id="edNm" placeholder="Familiya Ism" value="${esc(st0 ? st0.name : "")}" autocomplete="off"></div>
+      <div class="edHint small" id="edHint"></div>
+      ${S.mc.length ? `<div class="edSec">${isMS(t) ? "Yopiq savollar (1–35)" : "Savollar"} <small>— rasmga qarab to‘g‘ri harfni bosing; shu harfni qayta bossangiz — bo‘sh</small></div>${S.mc.map(rowMC).join("")}` : ""}
+      ${S.wr.length ? `<div class="edSec">Ochiq savollar (36–45) <small>— ko‘k: to‘g‘ri, kulrang: noto‘g‘ri</small></div>${S.wr.map(rowWR).join("")}` : ""}
+      ${isML(t) ? `<div class="note" style="margin:12px">✍️ Yozma javoblar kartadagi “Yozma javoblar” tugmasi orqali baholanadi.</div>` : ""}
+    </div>
+    <div class="edBot"><button class="btn p" id="edSave">💾 Saqlash</button></div>`;
+  // rasmlar
+  if (S.name && src) { const c = $("edName"), [x0, y0, w, h] = S.name, W = Math.min(900, Math.round(w * k)); c.width = W; c.height = Math.round(W * h / w); crop(c, x0, y0, w, h, 0, 0, c.width, c.height); }
+  box.querySelectorAll(".edq[data-q] canvas").forEach(cv => {
+    const it = S.mc[+cv.closest(".edq").dataset.q], s = it.r * 2.6, x = cv.getContext("2d"); x.fillStyle = "#f1f3f7"; x.fillRect(0, 0, cv.width, cv.height);
+    it.pts.forEach(([cx, cy], j) => crop(cv, cx - s / 2, cy - s / 2, s, s, (j * CELL + 4) * dpr, 4 * dpr, (CELL - 8) * dpr, (CELL - 8) * dpr));
+  });
+  box.querySelectorAll(".edq[data-w] canvas").forEach(cv => {
+    const it = S.wr[+cv.closest(".edq").dataset.w], s = it.r * 2.6, x = cv.getContext("2d"); x.fillStyle = "#f1f3f7"; x.fillRect(0, 0, cv.width, cv.height);
+    crop(cv, it.pt[0] - s / 2, it.pt[1] - s / 2, s, s, 4 * dpr, 4 * dpr, (CELL - 8) * dpr, (CELL - 8) * dpr);
+  });
+  const oi = it => it.i ?? S.mc.indexOf(it);
+  const curMC = it => { const i = oi(it); return dr.over[i] !== undefined ? dr.over[i] : it.auto; };
+  const curWR = (it, i) => dr.wo[i] !== undefined ? dr.wo[i] : it.auto;
+  const score = () => {
+    let ok = 0, tot = 0; S.mc.forEach(it => { if (it.key >= 0) { tot++; if (curMC(it) === it.key) ok++; } });
+    S.wr.forEach((it, i) => { tot++; if (curWR(it, i)) ok++; });
+    $("edSc").innerHTML = tot ? `Ball: <b>${ok} / ${tot}</b>` : "";
+  };
+  const paint = () => {
+    box.querySelectorAll(".edq[data-q]").forEach(r => { const it = S.mc[+r.dataset.q], v = curMC(it); r.classList.toggle("man", dr.over[oi(it)] !== undefined); r.classList.toggle("dbl", v === -2); r.querySelectorAll("button").forEach(bt => bt.classList.toggle("on", +bt.dataset.o === v)); });
+    box.querySelectorAll(".edq[data-w]").forEach(r => { const i = +r.dataset.w, v = curWR(S.wr[i], i); r.classList.toggle("man", dr.wo[i] !== undefined); r.querySelector(".edt").classList.toggle("on", !!v); });
+    score();
+  };
+  box.querySelector("#edBody").onclick = e => {
+    const bt = e.target.closest("button"); if (!bt) return; const r = bt.closest(".edq"); if (!r) return;
+    if (r.dataset.q !== undefined) { const it = S.mc[+r.dataset.q], i = oi(it), j = +bt.dataset.o, nv = curMC(it) === j ? -1 : j; if (nv === it.auto) delete dr.over[i]; else dr.over[i] = nv; }
+    else { const i = +r.dataset.w, nv = !curWR(S.wr[i], i); if (nv === S.wr[i].auto) delete dr.wo[i]; else dr.wo[i] = nv; }
+    paint();
+  };
+  const idHint = () => {
+    const v = $("edIdv").value.trim(), s = edFind(g, v), h = $("edHint");
+    if (!v) { h.innerHTML = `<span style="color:var(--warn)">ID yozilmagan — natija “aniqlanmagan” bo‘lib saqlanadi</span>`; return null; }
+    if (s) { h.innerHTML = `<span style="color:var(--ok)">👤 ${esc(s.name)} — ID ${s.id} ro‘yxatdan olindi</span>`; return s; }
+    h.innerHTML = `<span style="color:var(--warn)">Bu ID uchun ism kiritilmagan. Familiya-ismni yozsangiz, o‘quvchi “${esc(g.name)}” guruhiga qo‘shiladi.</span>`; return null;
+  };
+  $("edIdv").oninput = () => { $("edIdv").value = $("edIdv").value.replace(/\D/g, ""); const s = idHint(); if (s) $("edNm").value = s.name; else if (ed.auto) $("edNm").value = ""; ed.auto = !!s; $("edNm").readOnly = !!s; };
+  ed.auto = !!st0; $("edNm").readOnly = !!st0; idHint(); paint();
+  const close = () => { box.classList.remove("on"); box.innerHTML = ""; if (!$("cam").classList.contains("on")) document.body.style.overflow = ""; };
+  $("edBack").onclick = close;
+  $("edSave").onclick = () => {
+    const v = $("edIdv").value.trim(), nm = $("edNm").value.trim(); let s = edFind(g, v);
+    if (v && !s && nm) {
+      if (isML(t)) { const [id, err] = checkId(String(+v), g); if (err || !id) { toast(err || "ID noto‘g‘ri"); return; } s = { id, name: nm }; }
+      else { const [id, err] = checkId(v, g); if (err || !id) { toast(err || "ID noto‘g‘ri"); return; } s = { id, name: nm }; }
+      g.students.push(s); saveGroup(g); toast(`👤 ${nm} (ID ${s.id}) guruhga qo‘shildi`);
+    }
+    const prevSid = b.sid;
+    b.sid = s ? s.id : null; if (b.sid !== prevSid || (s && s.id !== b.detId)) b.manualSid = true;
+    if (!s && v) b.detId = v;
+    b.over = dr.over; b.wo = dr.wo;
+    b.edited = Object.keys(dr.over).length + Object.keys(dr.wo).length > 0 || !!b.manualSid;
+    close(); onDone && onDone();
+  };
 }
 
 /* ============================ LIVE CAMERA SCANNER ============================ */
@@ -2324,6 +2452,8 @@ function camCapture() {
 function camReview() {
   const t = cam.t, g = cam.g, box = $("camList"); box.innerHTML = "";
   const exist = new Set(t.blanks.map(b => b.sid).filter(Boolean));
+  const many = cam.items.length > 1;
+  $("camEdit").style.display = many ? "none" : ""; $("camActs").style.display = ""; const dup0 = $("camDupBox"); if (dup0) dup0.remove();
   cam.items.forEach(b => {
     const sc = scoreOf(t, b), el = document.createElement("div"); el.className = "camItem";
     const cv = drawOverlay(t, b); el.appendChild(cv);
@@ -2332,6 +2462,7 @@ function camReview() {
     const note = document.createElement("div"); note.className = "small";
     const upd = () => { note.innerHTML = b.sid ? (exist.has(b.sid) ? `<span style="color:var(--warn)">⚠ Bu o‘quvchi avval skanerlangan — saqlasangiz yangisi bilan almashtiriladi</span>` : `<span style="color:var(--ok)">✓ ${b.manualSid ? "Tanlandi" : "ID " + b.sid + " avtomatik aniqlandi"}</span>`) : `<span style="color:var(--warn)">${b.detId ? "ID " + b.detId + " guruhda yo‘q" : "ID aniqlanmadi"} — o‘quvchini tanlang</span>`; };
     row.querySelector("select").onchange = e => { b.sid = e.target.value || null; b.manualSid = true; upd(); };
+    if (many) { const eb = document.createElement("button"); eb.className = "btn s ebtn"; eb.textContent = "✎ Tahrirlash"; eb.onclick = () => openEditor(t, b, camReview); row.appendChild(eb); }
     if (isMS(t)) { upd(); const ml = document.createElement("div"); ml.className = "small"; ml.style.padding = "0 10px 10px"; ml.innerHTML = `📝 1–35: <b>${sc.P1.ok}/${sc.P1.tot}</b> · ✍️ 36–45: <b>${sc.P2.ok}/${sc.P2.tot}</b>`; el.appendChild(row); el.appendChild(note); el.appendChild(ml); box.appendChild(el); return; }
     if (isML(t)) { upd(); const ml = document.createElement("div"); ml.className = "small"; ml.style.padding = "0 10px 10px"; ml.innerHTML = `🎧 Tinglash <b>${sc.L.ok}/${sc.L.tot}</b> · 📖 O‘qish <b>${sc.R.ok}/${sc.R.tot}</b> · ✍️ yozma javoblar keyin “Skaner” bo‘limida tekshiriladi`; el.appendChild(row); el.appendChild(note); el.appendChild(ml); box.appendChild(el); return; }
     upd(); el.appendChild(row); el.appendChild(note); box.appendChild(el);
@@ -2345,8 +2476,18 @@ function camResume(afterSave) {
   setTimeout(() => { cam.mode = "scan"; }, afterSave ? 0 : 500);
   camHint(afterSave ? "✓ Saqlandi. Keyingi varaqni qo‘ying" : "Varaqni kameraga to‘liq ko‘rsating", !!afterSave);
 }
-function camSave() {
+function camSave(force) {
   const t = cam.t; let rep = 0;
+  const dups = force ? [] : cam.items.filter(b => b.sid && t.blanks.some(x => x.sid === b.sid));
+  if (dups.length) {
+    const g = cam.g, d = document.createElement("div"); d.className = "camDup"; d.id = "camDupBox";
+    d.innerHTML = `<b>Qayta yozilsinmi?</b><div style="margin:6px 0 10px">${dups.map(b => { const o = t.blanks.find(x => x.sid === b.sid), sc = scoreOf(t, o); return `ID ${b.sid} (${esc(stName(g, b.sid) || "")}) o‘quvchining natijasi bu testda allaqachon saqlangan (${sc.ok}/${sc.tot}).`; }).join("<br>")} Uni yangi natija bilan almashtirmoqchimisiz?</div>
+      <div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-n>Bekor qilish</button><button class="btn p" style="flex:1" data-y>Ha</button></div>`;
+    $("camActs").style.display = "none"; $("camActs").before(d); d.style.position = "sticky"; d.style.bottom = "0"; setTimeout(() => d.scrollIntoView({ block: "end" }), 30);
+    d.querySelector("[data-y]").onclick = () => { d.remove(); $("camActs").style.display = ""; camSave(true); };
+    d.querySelector("[data-n]").onclick = () => { d.remove(); $("camActs").style.display = ""; cam.items = cam.items.filter(b => !dups.includes(b)); if (cam.items.length) camSave(true); else { toast("Eski natija qoldirildi"); camResume(false); } };
+    return;
+  }
   cam.items.forEach(b => {
     const i = b.sid ? t.blanks.findIndex(x => x.sid === b.sid) : -1;
     if (i >= 0) { t.blanks[i] = b; rep++; } else t.blanks.push(b);
@@ -2357,7 +2498,8 @@ function camSave() {
 }
 $("camX").onclick = closeCamera;
 $("camRetake").onclick = () => camResume(false);
-$("camSave").onclick = camSave;
+$("camSave").onclick = () => camSave();
+$("camEdit").onclick = () => { if (cam.items && cam.items[0]) openEditor(cam.t, cam.items[0], camReview); };
 $("camT").onclick = async () => { try { const tr = cam.stream.getVideoTracks()[0]; cam.torch = !cam.torch; await tr.applyConstraints({ advanced: [{ torch: cam.torch }] }); $("camT").classList.toggle("on", cam.torch); } catch (e) { toast("Chiroqni yoqib bo‘lmadi"); } };
 window.addEventListener("resize", () => { if (cam.on && cam.mode === "scan") camDraw(cam.last); });
 
@@ -2537,7 +2679,7 @@ function loadCanvas(b) { return new Promise(res => { if (b.canvas || !b.img) ret
 document.addEventListener("touchmove", e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
 /* ---- PWA ---- */
-const APP_VER = 21;
+const APP_VER = 22;
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => { r.update().catch(() => { }); document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => { }); }); }).catch(() => { });
