@@ -231,6 +231,15 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:#fafbfe}
 .cs1{display:flex;justify-content:space-between;gap:10px;font-size:15px;flex-wrap:wrap}.cs1 b{font-size:17px}
 .cs2{font-size:17px;font-weight:700;margin-top:4px}.cs2.ok{color:#15803d}.cs2.warn,.cs3.warn{color:var(--warn);font-size:14px;font-weight:600}
 .csSel{width:100%;margin-top:6px;padding:8px}
+.csCh{border:0;background:none;color:var(--pri);font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer;padding:0 4px}
+.pk{position:relative}.pkIn{width:100%;padding:11px 12px;font-size:16px;border:2px solid #f59e0b;border-radius:12px;background:#fff}
+.pkL{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:42vh;overflow:auto;overscroll-behavior:contain}
+.pkI{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;cursor:pointer;font-size:15px}
+.pkI .nm{flex:1;min-width:0}.pkI .nm small{display:block;color:var(--mut);font-size:12px}.pkGo{color:var(--pri);font-weight:700;font-size:13px}
+.pkNew{border-style:dashed;border-color:#22c55e;background:#f0fdf4}.pkNew .pkGo{color:#15803d}
+.pkH{font-size:13px;color:var(--mut);padding:6px 2px}.camRes.full .pkL{touch-action:pan-y}
+.cam.on ~ #toast{top:auto;bottom:calc(110px + env(safe-area-inset-bottom))}
+.camSum.shake{animation:shk .4s}@keyframes shk{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .cs3{font-size:14px;margin-top:4px;color:#334155}
 .camActs{display:flex;gap:8px;position:sticky;bottom:0;background:#fff;padding-top:8px}.camActs .btn{flex:1;padding:14px 8px;font-size:15px}
 .camDup{background:#fff7e6;border:1px solid #fcd9a0;border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px}
@@ -1711,6 +1720,7 @@ function renderBlanks(t, g) {
     bd.querySelector("select").onchange = e => { b.sid = e.target.value || null; b.manualSid = true; saveTest(t); renderBlanks(t, g); };
     bd.querySelector(".ib").onclick = () => confirmBox("Bu natija o‘chirilsinmi?", "O‘chirish", () => { t.blanks = t.blanks.filter(x => x !== b); saveTest(t); renderBlanks(t, g); refreshBar(); });
     bd.querySelector("[data-ed]").onclick = () => openEditor(t, b, () => { saveTest(t); renderBlanks(t, g); refreshBar(); });
+    if (!b.sid) { const pk = document.createElement("div"); pk.className = "pkWrap"; pk.innerHTML = `<div class="small" style="color:var(--warn);font-weight:600;margin:6px 0 4px">⚠ ${idProblem(t, b, g)}</div><div></div>`; bd.querySelector(".hd").after(pk); studentPicker(pk.lastChild, g, s => { b.sid = s.id; b.manualSid = true; saveTest(t); renderBlanks(t, g); }); }
     bd.querySelector(".ans").onclick = e => { const s = e.target.closest(".a"); if (!s) return; const i = +s.dataset.i, cur = answersOf(t, b)[i]; b.over = b.over || {}; b.over[i] = cur < 0 ? 0 : cur + 1 >= t.cfg.K ? -1 : cur + 1; saveTest(t); renderBlanks(t, g); };
     el.appendChild(bd); box.appendChild(el);
   });
@@ -1881,6 +1891,7 @@ function renderBlanksML(t, g) {
     bd.querySelector("select").onchange = e => { b.sid = e.target.value || null; b.manualSid = true; saveTest(t); renderBlanksML(t, g); };
     bd.querySelector(".ib").onclick = () => confirmBox("Bu natija o‘chirilsinmi?", "O‘chirish", () => { t.blanks = t.blanks.filter(x => x !== b); saveTest(t); renderBlanksML(t, g); refreshBar(); });
     bd.querySelector("[data-ed]").onclick = () => openEditor(t, b, () => { saveTest(t); renderBlanksML(t, g); refreshBar(); });
+    if (!b.sid) { const pk = document.createElement("div"); pk.className = "pkWrap"; pk.innerHTML = `<div class="small" style="color:var(--warn);font-weight:600;margin:6px 0 4px">⚠ ${idProblem(t, b, g)}</div><div></div>`; bd.querySelector(".hd").after(pk); studentPicker(pk.lastChild, g, s => { b.sid = s.id; b.manualSid = true; saveTest(t); renderBlanksML(t, g); }); }
     bd.querySelector("[data-wr]").onclick = () => mlMarkDlg(t, b, () => renderBlanksML(t, g));
     bd.querySelectorAll(".ans").forEach(an => an.onclick = e => { const s = e.target.closest(".a"); if (!s) return; const i = +s.dataset.i, n = ML.mc[i].o.length, c0 = mlAnswers(t, b)[i]; b.over = b.over || {}; b.over[i] = c0 < 0 ? 0 : c0 + 1 >= n ? -1 : c0 + 1; saveTest(t); renderBlanksML(t, g); });
     el.appendChild(bd); box.appendChild(el);
@@ -2090,6 +2101,7 @@ function renderBlanksMS(t, g) {
     bd.querySelector("select").onchange = e => { b.sid = e.target.value || null; b.manualSid = true; saveTest(t); renderBlanksMS(t, g); };
     bd.querySelector(".ib").onclick = () => confirmBox("Bu natija o‘chirilsinmi?", "O‘chirish", () => { t.blanks = t.blanks.filter(x => x !== b); saveTest(t); renderBlanksMS(t, g); refreshBar(); });
     bd.querySelector("[data-ed]").onclick = () => openEditor(t, b, () => { saveTest(t); renderBlanksMS(t, g); refreshBar(); });
+    if (!b.sid) { const pk = document.createElement("div"); pk.className = "pkWrap"; pk.innerHTML = `<div class="small" style="color:var(--warn);font-weight:600;margin:6px 0 4px">⚠ ${idProblem(t, b, g)}</div><div></div>`; bd.querySelector(".hd").after(pk); studentPicker(pk.lastChild, g, s => { b.sid = s.id; b.manualSid = true; saveTest(t); renderBlanksMS(t, g); }); }
     bd.querySelector('[data-k="mc"]').onclick = e => { const s = e.target.closest(".a"); if (!s) return; const i = +s.dataset.i, n = MS.mc[i].o.length, c0 = msAnswers(t, b)[i]; b.over = b.over || {}; b.over[i] = c0 < 0 ? 0 : c0 + 1 >= n ? -1 : c0 + 1; saveTest(t); renderBlanksMS(t, g); };
     bd.querySelector('[data-k="wr"]').onclick = e => { const s = e.target.closest(".a"); if (!s) return; const i = +s.dataset.i; b.wo = b.wo || {}; b.wo[i] = !msWr(t, b)[i]; saveTest(t); renderBlanksMS(t, g); };
     el.appendChild(bd); box.appendChild(el);
@@ -2264,6 +2276,79 @@ function msStudentCard(sid) {
 }
 
 
+/* ============================ O‘QUVCHINI QO‘LDA TANLASH (ID yoki ism bo‘yicha) ============================ */
+/* Varaqdagi ID doirachalari qanday o‘qilgani: “0?02” (? — bo‘yalmagan yoki 2 ta bo‘yalgan) */
+function idPartial(t, b) {
+  if (!b.idFills) return null;
+  let d;
+  if (isMS(t)) d = b.idFills.map(f => { const v = mlDecide(f, b.thr); return v >= 0 ? String(MS.idDigits[v]) : v === -2 ? "‼" : "?"; });
+  else if (!isML(t)) { const L = stripLayout(t.cfg.N, t.cfg.K, t.cfg.P, t.cfg.idGrid, t.cfg.lay); d = b.idFills.map(f => { const v = decide(f, thrOf(t)); return v >= 0 ? String(L.idDigits ? L.idDigits[v] : v) : v === -2 ? "‼" : "?"; }); }
+  else return null;
+  return d.join("");
+}
+function idProblem(t, b, g) {
+  if (b.sid) return null;
+  const p = idPartial(t, b);
+  if (b.detId) return `ID <b>${esc(b.detId)}</b> o‘qildi, lekin bu ID “${esc(g.name)}” ro‘yxatida yo‘q`;
+  if (p && /^\?+$/.test(p)) return `ID bo‘yalmagan`;
+  if (p && p.includes("‼")) return `ID xato bo‘yalgan: <b>${esc(p.replace(/‼/g, "?"))}</b> — bir ustunda 2 ta doiracha bo‘yalgan`;
+  if (p) return `ID to‘liq bo‘yalmagan: <b>${esc(p)}</b>`;
+  return `ID aniqlanmadi`;
+}
+/* O‘xshashlik: so‘z boshlari, ichida bo‘lishi va harf juftliklari (xato yozilganda ham topadi) */
+function bigr(s) { s = " " + s + " "; const o = new Map(); for (let i = 0; i < s.length - 1; i++) { const k = s.slice(i, i + 2); o.set(k, (o.get(k) || 0) + 1); } return o; }
+function dice(a, b) { const A = bigr(a), B = bigr(b); let n = 0, ta = 0, tb = 0; A.forEach(v => ta += v); B.forEach(v => tb += v); A.forEach((v, k) => n += Math.min(v, B.get(k) || 0)); return ta + tb ? 2 * n / (ta + tb) : 0; }
+function nameScore(name, q) {
+  const n = norm(name), qq = norm(q); if (!qq) return 0;
+  if (n === qq) return 100;
+  const nw = n.split(" "), qw = qq.split(" ");
+  if (qw.every(w => nw.some(x => x.startsWith(w)))) return 90;
+  if (n.includes(qq)) return 80;
+  if (qw.every(w => n.includes(w))) return 70;
+  const d = Math.max(dice(n, qq), ...nw.map(x => Math.max(...qw.map(w => dice(x, w)))) .map(v => v * 0.9));
+  return d >= 0.55 ? Math.round(d * 60) : 0;
+}
+function suggest(g, q) {
+  q = String(q || "").trim(); if (!q) return [];
+  const digits = /^\d+$/.test(q), out = [], seen = new Set();
+  const add = (s, sg, sc) => { const k = s.id + "|" + norm(s.name); if (seen.has(k)) return; seen.add(k); out.push({ s, g: sg, sc }); };
+  groups.forEach(x => x.students.forEach(s => {
+    const sc = digits ? (s.id === q.padStart(4, "0") ? 100 : s.id.includes(q) ? 60 : 0) : nameScore(s.name, q);
+    if (sc) add(s, x, sc + (x === g ? 5 : 0));
+  }));
+  return out.sort((a, b) => b.sc - a.sc).slice(0, 7);
+}
+/* Qidiruv oynasi: el — konteyner, onPick(student) — tanlanganda */
+function studentPicker(el, g, onPick, opt = {}) {
+  el.innerHTML = `<div class="pk"><input class="pkIn" type="search" placeholder="ID yoki ism-familiyani yozing" autocomplete="off" autocapitalize="words" value="${esc(opt.value || "")}"><div class="pkL"></div></div>`;
+  const inp = el.querySelector(".pkIn"), L = el.querySelector(".pkL");
+  const pick = async (s, sg) => {
+    if (sg !== g && !g.students.some(x => x.id === s.id)) { g.students.push({ id: s.id, name: s.name }); saveGroup(g); toast(`👤 ${s.name} “${g.name}” guruhiga ham qo‘shildi (ID ${s.id})`); }
+    else if (sg !== g) { const own = g.students.find(x => x.id === s.id); if (own && norm(own.name) !== norm(s.name)) { toast(`ID ${s.id} bu guruhda ${own.name} ga tegishli`); return; } }
+    onPick(g.students.find(x => x.id === s.id) || s);
+  };
+  const render = () => {
+    const q = inp.value.trim(); if (!q) { L.innerHTML = ""; return; }
+    const res = suggest(g, q), digits = /^\d+$/.test(q);
+    let h = res.map((r, i) => `<button class="pkI" data-i="${i}"><span class="idb">${r.s.id}</span><span class="nm">${hl(r.s.name, q)}${r.g !== g ? `<small>${esc(r.g.name)} guruhidan</small>` : ""}</span><span class="pkGo">Tanlash</span></button>`).join("");
+    const exact = res.some(r => r.g === g && (digits ? r.s.id === q.padStart(4, "0") : norm(r.s.name) === norm(q)));
+    if (!exact) {
+      if (digits) { const [id, err] = checkId(q, g); h += `<div class="pkH">${err ? esc(err) : `ID ${id} ro‘yxatda yo‘q. Yangi o‘quvchi qo‘shish uchun ism-familiyasini yozing.`}</div>`; }
+      else if (q.length >= 3) { const id = nextId(g); h += `<button class="pkI pkNew" data-new="1"><span class="idb">${id}</span><span class="nm">➕ <b>${esc(q)}</b><small>yangi o‘quvchi sifatida qo‘shish</small></span><span class="pkGo">Qo‘shish</span></button>`; }
+    }
+    L.innerHTML = h || `<div class="pkH">Topilmadi</div>`;
+    L.querySelectorAll("[data-i]").forEach(bt => bt.onclick = () => { const r = res[+bt.dataset.i]; pick(r.s, r.g); });
+    const nb = L.querySelector("[data-new]"); if (nb) nb.onclick = () => {
+      const name = q.replace(/\s+/g, " ").replace(/(^|\s)\S/g, c => c.toUpperCase()), id = nextId(g);
+      if (!id) { toast("Bo‘sh ID qolmadi"); return; }
+      const s = { id, name }; g.students.push(s); saveGroup(g); toast(`👤 ${name} qo‘shildi — ID ${id}`); onPick(s);
+    };
+  };
+  inp.oninput = render; render();
+  if (opt.focus) setTimeout(() => inp.focus(), 50);
+  return inp;
+}
+
 /* ============================ QO‘SHIMCHA STATISTIKA ============================ */
 /* Savollar ro‘yxati (oddiy va Multilevel testlar uchun): har bir savol uchun yorliq, kalit va o‘quvchi javobi */
 function qItems(t) {
@@ -2433,6 +2518,7 @@ async function openEditor(t, b, onDone) {
     <div class="edBody" id="edBody">
       ${S.name && src ? `<canvas id="edName" class="edName"></canvas>` : ""}
       <div class="edId"><input id="edIdv" inputmode="numeric" maxlength="${S.idLen || 4}" placeholder="ID" value="${esc(b.sid || b.detId || "")}" autocomplete="off"><input id="edNm" placeholder="Familiya Ism" value="${esc(st0 ? st0.name : "")}" autocomplete="off"></div>
+      <div class="pkL" id="edSug" style="padding:0 10px"></div>
       <div class="edHint small" id="edHint"></div>
       ${S.mc.length ? `<div class="edSec">${isMS(t) ? "Yopiq savollar (1–35)" : "Savollar"} <small>— rasmga qarab to‘g‘ri harfni bosing; shu harfni qayta bossangiz — bo‘sh</small></div>${S.mc.map(rowMC).join("")}` : ""}
       ${S.wr.length ? `<div class="edSec">Ochiq savollar (36–45) <small>— ko‘k: to‘g‘ri, kulrang: noto‘g‘ri</small></div>${S.wr.map(rowWR).join("")}` : ""}
@@ -2476,10 +2562,16 @@ async function openEditor(t, b, onDone) {
   };
   $("edIdv").oninput = () => { $("edIdv").value = $("edIdv").value.replace(/\D/g, ""); const s = idHint(); if (s) $("edNm").value = s.name; else if (ed.auto) $("edNm").value = ""; ed.auto = !!s; $("edNm").readOnly = !!s; };
   ed.auto = !!st0; $("edNm").readOnly = !!st0; idHint(); paint();
+  $("edNm").oninput = () => {
+    const q = $("edNm").value.trim(), res = suggest(g, q), L = $("edSug");
+    L.innerHTML = res.map((r, i) => `<button class="pkI" data-i="${i}"><span class="idb">${r.s.id}</span><span class="nm">${hl(r.s.name, q)}${r.g !== g ? `<small>${esc(r.g.name)} guruhidan</small>` : ""}</span><span class="pkGo">Tanlash</span></button>`).join("");
+    L.querySelectorAll("[data-i]").forEach(bt => bt.onclick = () => { const r = res[+bt.dataset.i]; if (r.g !== g) { const own = g.students.find(x => x.id === r.s.id); if (own && norm(own.name) !== norm(r.s.name)) { toast(`ID ${r.s.id} bu guruhda ${own.name} ga tegishli`); return; } if (!own) { g.students.push({ id: r.s.id, name: r.s.name }); saveGroup(g); } } $("edIdv").value = r.s.id; L.innerHTML = ""; $("edIdv").oninput(); });
+  };
   const close = () => { box.classList.remove("on"); box.innerHTML = ""; if (!$("cam").classList.contains("on")) document.body.style.overflow = ""; };
   $("edBack").onclick = close;
   $("edSave").onclick = () => {
     const v = $("edIdv").value.trim(), nm = $("edNm").value.trim(); let s = edFind(g, v);
+    if (!v && nm) { s = g.students.find(x => norm(x.name) === norm(nm)) || null; if (!s) { const id = nextId(g); if (!id) { toast("Bo‘sh ID qolmadi"); return; } s = { id, name: nm }; g.students.push(s); saveGroup(g); toast(`👤 ${nm} qo‘shildi — ID ${id}`); } }
     if (v && !s && nm) {
       if (isML(t)) { const [id, err] = checkId(String(+v), g); if (err || !id) { toast(err || "ID noto‘g‘ri"); return; } s = { id, name: nm }; }
       else { const [id, err] = checkId(v, g); if (err || !id) { toast(err || "ID noto‘g‘ri"); return; } s = { id, name: nm }; }
@@ -2591,7 +2683,7 @@ function camCapture() {
     // freeze frame
     const fz = $("camFreeze"), { W, H, k, ox, oy } = camView(), dpr = window.devicePixelRatio || 1;
     fz.width = Math.round(W * dpr); fz.height = Math.round(H * dpr); const fx = fz.getContext("2d"); fx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.drawImage(c, ox, oy, v.videoWidth * k, v.videoHeight * k); fz.style.display = "block";
-    camDraw(cam.last); cam.items = items; cam.mode = "review"; camReview();
+    camDraw(cam.last); cam.items = items; cam.mode = "review"; cam.warnedNoId = false; camReview();
   }, 20);
 }
 function camReview() {
@@ -2605,11 +2697,12 @@ function camReview() {
     const parts = isMS(t) ? `📝 1–35: <b>${sc.P1.ok}/${sc.P1.tot}</b> · ✍️ 36–45: <b>${sc.P2.ok}/${sc.P2.tot}</b>` : isML(t) ? `🎧 Tinglash <b>${sc.L.ok}/${sc.L.tot}</b> · 📖 O‘qish <b>${sc.R.ok}/${sc.R.tot}</b> · ✍️ yozma javoblar keyin` : sc.tot ? `To‘g‘ri <b>${sc.ok}</b> · Xato <b>${sc.bad}</b> · Bo‘sh <b>${sc.emp}</b>` : "";
     const sum = document.createElement("div"); sum.className = "camSum";
     sum.innerHTML = `<div class="cs1"><span>ID: <b>${esc(b.sid || b.detId || "—")}</b></span><span>To‘g‘ri: <b>${sc.ok} / ${sc.tot}</b>${sc.pct != null ? ` · ${sc.pct}%` : ""}</span></div>
-      ${st ? `<div class="cs2 ok">👤 ${esc(st.name)}</div>` : `<div class="cs2 warn">${b.detId ? `ID ${esc(b.detId)} ro‘yxatda yo‘q` : "ID aniqlanmadi"} — o‘quvchini tanlang</div><select class="csSel"><option value="">— O‘quvchini tanlang —</option>${g.students.map(s => `<option value="${s.id}">${s.id} · ${esc(s.name)}</option>`).join("")}</select>`}
+      ${st && !b._pick ? `<div class="cs2 ok">👤 ${esc(st.name)} <button class="csCh">almashtirish</button></div>` : `<div class="cs2 warn">⚠ ${st ? "Boshqa o‘quvchini tanlang" : idProblem(t, b, g)}</div><div class="small" style="margin:2px 0 4px;color:#475569">ID raqamini yoki ism-familiyasini yozing — o‘xshashlari chiqadi. Ro‘yxatda bo‘lmasa, yangi ID bilan qo‘shiladi.</div><div class="csPick"></div>`}
       ${b.sid && exist.has(b.sid) ? `<div class="cs3 warn">⚠ Bu o‘quvchi avval skanerlangan — saqlasangiz almashtirish so‘raladi</div>` : ""}
       ${parts ? `<div class="cs3">${parts}</div>` : ""}
       ${many ? `<button class="btn s ebtn" style="margin-top:6px">✎ Tahrirlash</button>` : ""}`;
-    const sel = sum.querySelector(".csSel"); if (sel) sel.onchange = e => { b.sid = e.target.value || null; b.manualSid = true; camReview(); };
+    const pkc = sum.querySelector(".csPick"); if (pkc) studentPicker(pkc, g, s => { b.sid = s.id; b.manualSid = true; b._pick = false; camReview(); }, { focus: !!b._pick, value: !st && b.detId ? b.detId : "" });
+    const chb = sum.querySelector(".csCh"); if (chb) chb.onclick = () => { b._pick = true; camReview(); };
     const eb = sum.querySelector(".ebtn"); if (eb) eb.onclick = () => openEditor(t, b, camReview);
     el.appendChild(sum);
     const cv = drawOverlay(t, b); cv.className = "camImg"; cv.onclick = () => zoom(cv); el.appendChild(cv);
@@ -2626,6 +2719,11 @@ function camResume(afterSave) {
 }
 function camSave(force) {
   const t = cam.t; let rep = 0;
+  if (!force && !cam.warnedNoId && cam.items.some(b => !b.sid)) {
+    cam.warnedNoId = true; toast("⚠ O‘quvchi aniqlanmadi — tepada ID yoki ism-familiyani yozing. ID siz saqlash uchun “Saqlash”ni yana bir bor bosing");
+    const sm = $("camList").querySelector(".camSum"); if (sm) { sm.classList.remove("shake"); void sm.offsetWidth; sm.classList.add("shake"); }
+    return;
+  }
   const dups = force ? [] : cam.items.filter(b => b.sid && t.blanks.some(x => x.sid === b.sid));
   if (dups.length) {
     const g = cam.g, d = document.createElement("div"); d.className = "camDup"; d.id = "camDupBox";
@@ -2827,7 +2925,7 @@ function loadCanvas(b) { return new Promise(res => { if (b.canvas || !b.img) ret
 document.addEventListener("touchmove", e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
 /* ---- PWA ---- */
-const APP_VER = 23;
+const APP_VER = 24;
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => { r.update().catch(() => { }); document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => { }); }); }).catch(() => { });
