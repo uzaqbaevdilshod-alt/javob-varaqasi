@@ -248,6 +248,7 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:#fafbfe}
 .edBack{display:flex;align-items:center;gap:2px;border:0;background:none;color:var(--pri);font-size:15px;font-weight:600;padding:6px;cursor:pointer}.edBack svg{width:20px;height:20px}
 .edSc{font-size:14px;color:var(--mut);min-width:88px;text-align:right}.edSc b{color:var(--ink)}
 .edBody{flex:1;overflow:auto;overscroll-behavior:contain;padding-bottom:20px}
+img.thumb{display:block;width:100%;height:auto;min-height:120px;object-fit:contain;background:#f4f5fb;border-radius:10px;cursor:zoom-in}img.thumb.noimg{min-height:0;height:0}
 .edName{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
 .edId{display:flex;gap:8px;background:#2563eb;padding:10px}.edId input{border:0;border-radius:10px;padding:10px;font-size:16px;min-width:0}.edId input:first-child{width:86px;flex:none;text-align:center;font-weight:700;letter-spacing:1px}.edId input:last-child{flex:1}.edId input[readonly]{background:#eef2ff}
 .edHint{padding:8px 12px;border-bottom:1px solid var(--line2)}
@@ -993,14 +994,17 @@ const DB = {
   open() {
     return new Promise(res => {
       try {
-        const r = indexedDB.open("javob-varaqasi", 2);
-        r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains("tests")) d.createObjectStore("tests", { keyPath: "id" }); if (!d.objectStoreNames.contains("groups")) d.createObjectStore("groups", { keyPath: "id" }); };
+        const r = indexedDB.open("javob-varaqasi", 3);
+        r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains("tests")) d.createObjectStore("tests", { keyPath: "id" }); if (!d.objectStoreNames.contains("groups")) d.createObjectStore("groups", { keyPath: "id" }); if (!d.objectStoreNames.contains("imgs")) d.createObjectStore("imgs", { keyPath: "id" }); };
         r.onsuccess = () => { this.db = r.result; res(true); }; r.onerror = () => res(false);
       } catch (e) { res(false); }
     });
   },
   all(st) { return new Promise(res => { if (!this.db) return res([]); const q = this.db.transaction(st).objectStore(st).getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); }); },
   put(st, o) { return new Promise(res => { if (!this.db) return res(); const tx = this.db.transaction(st, "readwrite"); tx.objectStore(st).put(o); tx.oncomplete = res; tx.onerror = res; }); },
+  get(st, id) { return new Promise(res => { if (!this.db) return res(null); try { const q = this.db.transaction(st).objectStore(st).get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (e) { res(null); } }); },
+  keys(st) { return new Promise(res => { if (!this.db) return res([]); try { const q = this.db.transaction(st).objectStore(st).getAllKeys(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); } }); },
+  putMany(st, arr) { return new Promise(res => { if (!this.db || !arr.length) return res(); const tx = this.db.transaction(st, "readwrite"), o = tx.objectStore(st); arr.forEach(x => o.put(x)); tx.oncomplete = res; tx.onerror = res; tx.onabort = res; }); },
   del(st, id) { return new Promise(res => { if (!this.db) return res(); const tx = this.db.transaction(st, "readwrite"); tx.objectStore(st).delete(id); tx.oncomplete = res; tx.onerror = res; }); }
 };
 let groups = [], tests = [];
@@ -1008,7 +1012,10 @@ const G = id => groups.find(g => g.id === id);
 const T = id => tests.find(t => t.id === id);
 const saveGroup = g => DB.put("groups", g);
 const tmr = {};
-function saveTest(t) { clearTimeout(tmr[t.id]); tmr[t.id] = setTimeout(() => DB.put("tests", Object.assign({}, t, { blanks: t.blanks.map(b => { const { canvas, ...r } = b; return r; }) })), 250); }
+/* Rasmlar alohida “imgs” omborida saqlanadi va xotirada ushlab turilmaydi — telefon xotirasi to‘lib qolmasligi uchun */
+async function flushImgs(t) { const nw = t.blanks.filter(b => b.img); if (!nw.length) return; await DB.putMany("imgs", nw.map(b => ({ id: b.id, img: b.img }))); nw.forEach(b => { b.hasImg = true; delete b.img; }); }
+const stripB = b => { const { canvas, img, _pick, ...r } = b; return r; };
+function saveTest(t) { clearTimeout(tmr[t.id]); tmr[t.id] = setTimeout(async () => { await flushImgs(t); DB.put("tests", Object.assign({}, t, { blanks: t.blanks.map(stripB) })); }, 250); }
 const groupTests = g => tests.filter(t => t.groupId === g.id).sort((a, b) => (a.date || "").localeCompare(b.date || "") || a.created - b.created);
 const regTests = g => groupTests(g).filter(t => !isMS(t));
 const stName = (g, sid) => (g.students.find(s => s.id === sid) || {}).name;
@@ -1643,7 +1650,7 @@ function analyzeCanvas(t, canvas, srcName) {
 async function processCanvas(t, canvas, srcName) {
   const { items, res } = analyzeCanvas(t, canvas, srcName);
   if (!items.length) { scanErrs.push({ e: 1, m: isMS(t) ? `“${esc(srcName)}”: Milliy sertifikat blankasi topilmadi. Varaq to‘liq kadrga sig‘sin — 28 ta qora kvadratning burchakdagilari ko‘rinib tursin.` : isML(t) ? `“${esc(srcName)}”: Multilevel blankasi topilmadi. Varaq to‘liq kadrga sig‘sin: chap chetdagi qora chiziqchalar va tepadagi 2 ta qora belgi ko‘rinib tursin.` : `“${esc(srcName)}”: blanka topilmadi. 4 ta burchak kvadrati to‘liq ko‘rinsin, blanka shu test sozlamasi bilan chop etilgan bo‘lsin.` }); return 0; }
-  t.blanks.push(...items);
+  t.blanks.push(...items); items.forEach(freeCanvas);
   if (!isML(t) && !isMS(t) && res.strips.length < Math.floor(res.nc / 4)) scanErrs.push({ m: `“${esc(srcName)}”: ${res.strips.length} ta blanka o‘qildi, rasmda taxminan ${Math.floor(res.nc / 4)} ta bor. Qolganini alohida suratga oling.` });
   return items.length;
 }
@@ -1704,7 +1711,7 @@ function renderBlanks(t, g) {
   const cnt = {}; t.blanks.forEach(b => { if (b.sid) cnt[b.sid] = (cnt[b.sid] || 0) + 1; });
   t.blanks.slice().reverse().forEach(b => {
     const sc = scoreOf(t, b), el = document.createElement("div"); el.className = "bk"; el.dataset.fid = b.sid || ""; el.dataset.fnm = (b.sid && stName(g, b.sid)) || "aniqlanmagan";
-    const cv = drawOverlay(t, b); cv.onclick = () => zoom(cv); el.appendChild(cv);
+    el.appendChild(thumbEl(t, b, 520));
     let chip;
     if (b.sid && cnt[b.sid] > 1) chip = `<span class="chip bad">⚠ Bu o‘quvchi ${cnt[b.sid]} marta skanerlangan</span>`;
     else if (b.sid && !b.manualSid) chip = `<span class="chip ok">✓ ID ${b.sid} avtomatik aniqlandi</span>`;
@@ -1831,7 +1838,8 @@ function mlCrop(b, i) {
   const k = src.width / ML.W, pad = 3 * k, sx = x0 * k - pad, sy = y0 * k - pad, sw = (x1 - x0) * k + 2 * pad, sh = (y1 - y0) * k + 2 * pad;
   c.width = Math.round(sw * 1.5); c.height = Math.round(sh * 1.5); const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height); return c;
 }
-function mlMarkDlg(t, b, onDone) {
+async function mlMarkDlg(t, b, onDone) {
+  await loadCanvas(b);
   modal(`<h3>Yozma javoblarni tekshirish</h3><div class="small mut" style="margin-bottom:10px">Har bir javobni rasmdan ko‘rib, ✓ (to‘g‘ri) yoki ✗ (noto‘g‘ri) ni bosing.</div><div id="wrList"></div>
     <div class="acts" style="position:sticky;bottom:-20px;background:#fff;padding:10px 0"><button class="btn" id="wrAllOk">Qolganlarini ✓</button><button class="btn p" data-x>Tayyor</button></div>`, el => {
     const list = $("wrList");
@@ -1872,7 +1880,7 @@ function renderBlanksML(t, g) {
   const cnt = {}; t.blanks.forEach(b => { if (b.sid) cnt[b.sid] = (cnt[b.sid] || 0) + 1; });
   t.blanks.slice().reverse().forEach(b => {
     const sc = mlScore(t, b), el = document.createElement("div"); el.className = "bk"; el.dataset.fid = b.sid || ""; el.dataset.fnm = ((b.sid && stName(g, b.sid)) || "aniqlanmagan") + (b.code ? " " + b.code : "");
-    const cv = mlOverlay(t, b); cv.onclick = () => zoom(cv); cv.style.maxHeight = "420px"; cv.style.objectFit = "contain"; cv.style.background = "#f4f5fb"; el.appendChild(cv);
+    el.appendChild(thumbEl(t, b, 420));
     let chip;
     if (b.sid && cnt[b.sid] > 1) chip = `<span class="chip bad">⚠ Bu o‘quvchi ${cnt[b.sid]} marta skanerlangan</span>`;
     else if (b.sid && !b.manualSid) chip = `<span class="chip ok">✓ Maxsus kod ${b.code} → ID ${b.sid}</span>`;
@@ -2082,7 +2090,7 @@ function renderBlanksMS(t, g) {
   const C = msCohort(t);
   t.blanks.slice().reverse().forEach(b => {
     const sc = msScore(t, b), rr = (C.by.get(b) || {}).r, el = document.createElement("div"); el.className = "bk"; el.dataset.fid = b.sid || ""; el.dataset.fnm = (b.sid && stName(g, b.sid)) || "aniqlanmagan";
-    const cv = msOverlay(t, b); cv.onclick = () => zoom(cv); cv.style.maxHeight = "460px"; cv.style.objectFit = "contain"; cv.style.background = "#f4f5fb"; el.appendChild(cv);
+    el.appendChild(thumbEl(t, b, 460));
     let chip;
     if (b.sid && cnt[b.sid] > 1) chip = `<span class="chip bad">⚠ Bu o‘quvchi ${cnt[b.sid]} marta skanerlangan</span>`;
     else if (b.sid && !b.manualSid) chip = `<span class="chip ok">✓ ID ${b.sid} avtomatik aniqlandi</span>`;
@@ -2567,7 +2575,7 @@ async function openEditor(t, b, onDone) {
     L.innerHTML = res.map((r, i) => `<button class="pkI" data-i="${i}"><span class="idb">${r.s.id}</span><span class="nm">${hl(r.s.name, q)}${r.g !== g ? `<small>${esc(r.g.name)} guruhidan</small>` : ""}</span><span class="pkGo">Tanlash</span></button>`).join("");
     L.querySelectorAll("[data-i]").forEach(bt => bt.onclick = () => { const r = res[+bt.dataset.i]; if (r.g !== g) { const own = g.students.find(x => x.id === r.s.id); if (own && norm(own.name) !== norm(r.s.name)) { toast(`ID ${r.s.id} bu guruhda ${own.name} ga tegishli`); return; } if (!own) { g.students.push({ id: r.s.id, name: r.s.name }); saveGroup(g); } } $("edIdv").value = r.s.id; L.innerHTML = ""; $("edIdv").oninput(); });
   };
-  const close = () => { box.classList.remove("on"); box.innerHTML = ""; if (!$("cam").classList.contains("on")) document.body.style.overflow = ""; };
+  const close = () => { box.classList.remove("on"); box.innerHTML = ""; if (!(cam.items || []).includes(b)) freeCanvas(b); if (!$("cam").classList.contains("on")) document.body.style.overflow = ""; };
   $("edBack").onclick = close;
   $("edSave").onclick = () => {
     const v = $("edIdv").value.trim(), nm = $("edNm").value.trim(); let s = edFind(g, v);
@@ -2712,6 +2720,7 @@ function camReview() {
   $("camRes").classList.add("on");
 }
 function camResume(afterSave) {
+  if (!afterSave && cam.items) cam.items.forEach(freeCanvas); $("camList").querySelectorAll("canvas").forEach(c => { c.width = 0; }); $("camList").innerHTML = "";
   $("camRes").classList.remove("on"); $("camFreeze").style.display = "none"; cam.items = null; cam.stable = 0; cam.last = null;
   cam.needLost = !!afterSave; cam.lost = 0;
   setTimeout(() => { cam.mode = "scan"; }, afterSave ? 0 : 500);
@@ -2738,7 +2747,8 @@ function camSave(force) {
     const i = b.sid ? t.blanks.findIndex(x => x.sid === b.sid) : -1;
     if (i >= 0) { t.blanks[i] = b; rep++; } else t.blanks.push(b);
   });
-  cam.saved += cam.items.length; saveTest(t); camInfo();
+  const saved = cam.items.slice();
+  cam.saved += cam.items.length; saveTest(t); camInfo(); setTimeout(() => saved.forEach(freeCanvas), 800);
   toast(`✅ ${cam.items.length} ta saqlandi${rep ? ` (${rep} tasi yangilandi)` : ""}`);
   camResume(true);
 }
@@ -2897,7 +2907,34 @@ function studentReportSpec(g, sid) {
 }
 
 /* ============================ INIT ============================ */
-function loadCanvas(b) { return new Promise(res => { if (b.canvas || !b.img) return res(); const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); b.canvas = c; res(); }; im.onerror = res; im.src = b.img; }); }
+async function getImg(b) { if (b.img) return b.img; if (!b.hasImg) return null; const r = await DB.get("imgs", b.id); return r ? r.img : null; }
+function imgCanvas(src, maxW) { return new Promise(res => { if (!src) return res(null); const im = new Image(); im.onload = () => { const sc = maxW ? Math.min(1, maxW / im.naturalWidth) : 1, c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); im.src = ""; res(c); }; im.onerror = () => res(null); im.src = src; }); }
+async function loadCanvas(b) { if (b.canvas) return; const c = await imgCanvas(await getImg(b)); if (c) b.canvas = c; }
+function freeCanvas(b) { if (b && b.canvas) { b.canvas.width = 0; b.canvas.height = 0; delete b.canvas; } }
+/* Kartalardagi kichik rasm: faqat ekranga ko‘ringanda chiziladi va <img> ga aylantiriladi */
+const thumbCache = new Map();
+const thumbIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { thumbIO.unobserve(e.target); e.target._mk && e.target._mk(); } }), { rootMargin: "400px 0px" }) : null;
+function thumbEl(t, b, maxH) {
+  const im = document.createElement("img"); im.className = "thumb"; im.alt = ""; im.style.maxHeight = (maxH || 460) + "px";
+  const key = b.id + "|" + JSON.stringify([b.over, b.wo, b.wr, b.sid, isMS(t) || isML(t) ? t.key.mc : t.key]);
+  im._mk = async () => {
+    let url = thumbCache.get(key);
+    if (!url) {
+      const had = b.canvas, small = had ? null : await imgCanvas(await getImg(b), 620);
+      if (!had && !small) { im.classList.add("noimg"); return; }
+      if (small) b.canvas = small;
+      const ov = drawOverlay(t, b); if (small) { delete b.canvas; small.width = 0; }
+      const sc = Math.min(1, 620 / ov.width), c2 = document.createElement("canvas"); c2.width = Math.round(ov.width * sc); c2.height = Math.round(ov.height * sc); c2.getContext("2d").drawImage(ov, 0, 0, c2.width, c2.height); ov.width = 0;
+      const blob = await new Promise(r => c2.toBlob(r, "image/jpeg", 0.82)); c2.width = 0; if (!blob) return;
+      url = URL.createObjectURL(blob); thumbCache.set(key, url);
+      if (thumbCache.size > 80) { const [k0, u0] = thumbCache.entries().next().value; thumbCache.delete(k0); URL.revokeObjectURL(u0); }
+    }
+    im.src = url;
+  };
+  im.onclick = async () => { const had = !!b.canvas; await loadCanvas(b); const cv = drawOverlay(t, b); zoom(cv); cv.width = 0; if (!had) freeCanvas(b); };
+  if (thumbIO) { thumbIO.observe(im); } else im._mk();
+  return im;
+}
 (async () => {
   await DB.open();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
@@ -2915,9 +2952,10 @@ function loadCanvas(b) { return new Promise(res => { if (b.canvas || !b.img) ret
   }
   for (const t of tests) if (!t.lv) { t.lv = 3; if (t.cfg.idGrid === undefined) t.cfg.idGrid = true; await DB.put("tests", t); }
   tests.forEach(t => { t.date = t.date || today(); t.key = t.key || []; t.blanks = t.blanks || []; });
+  // eski versiyadagi rasmlarni alohida omborga ko‘chirish (xotirani bo‘shatish)
+  for (const t of tests) if (t.blanks.some(b => b.img)) { await flushImgs(t); await DB.put("tests", Object.assign({}, t, { blanks: t.blanks.map(stripB) })); }
   route();
-  await Promise.all(tests.flatMap(t => t.blanks.map(loadCanvas)));
-  if (location.hash.startsWith("#t/") && ui.ttab === "scan") route();
+  setTimeout(async () => { const keep = new Set(tests.flatMap(t => t.blanks.map(b => b.id))), ks = await DB.keys("imgs"); for (const k of ks) if (!keep.has(k)) await DB.del("imgs", k); }, 4000);
 })();
 
 /* ---- ekranni kattalashtirishni o‘chirish ---- */
@@ -2925,7 +2963,7 @@ function loadCanvas(b) { return new Promise(res => { if (b.canvas || !b.img) ret
 document.addEventListener("touchmove", e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
 /* ---- PWA ---- */
-const APP_VER = 24;
+const APP_VER = 25;
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   const had = !!navigator.serviceWorker.controller; let done = false;
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => { r.update().catch(() => { }); document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => { }); }); }).catch(() => { });
